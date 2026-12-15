@@ -84,3 +84,31 @@ export function ungroundedNumbers(
     (n) => !allowed.has(n) && !isAlwaysAllowed(n) && !known.some((v) => isClose(n, v)),
   );
 }
+
+export interface TextSegment {
+  readonly text: string;
+  /** True for a number that matches a value in the data (within display rounding). */
+  readonly grounded: boolean;
+}
+
+/** Split text so the UI can mark each figure that is backed by the data. */
+export function segmentNumbers(text: string, sources: readonly unknown[]): TextSegment[] {
+  const known = [...collectNumbers(sources)];
+  const dateSpans = [...text.matchAll(DATE_PATTERN)].map((m) => [m.index, m.index + m[0].length] as const);
+  const segments: TextSegment[] = [];
+  let cursor = 0;
+
+  for (const match of text.matchAll(NUMBER_PATTERN)) {
+    const start = match.index;
+    const raw = match[0].trimEnd();
+    const insideDate = dateSpans.some(([from, to]) => start >= from && start < to);
+    const isListMarker = /(^|\n)$/.test(text.slice(0, start)) && /^\d+\.\s/.test(text.slice(start));
+    const [value] = parseNumbers(raw);
+    if (insideDate || isListMarker || value === undefined || !known.some((v) => isClose(value, v))) continue;
+    if (start > cursor) segments.push({ text: text.slice(cursor, start), grounded: false });
+    segments.push({ text: raw, grounded: true });
+    cursor = start + raw.length;
+  }
+  if (cursor < text.length) segments.push({ text: text.slice(cursor), grounded: false });
+  return segments;
+}

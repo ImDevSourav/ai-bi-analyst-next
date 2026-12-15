@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { parseNumbers, ungroundedNumbers } from "./guard";
+import { parseNumbers, segmentNumbers, ungroundedNumbers } from "./guard";
 
 describe("parseNumbers", () => {
   test("handles thousands separators, percents and K/M suffixes", () => {
@@ -48,5 +48,32 @@ describe("ungroundedNumbers", () => {
   test("a 5% rounding gap is accepted only for large numbers", () => {
     expect(ungroundedNumbers("about 1.9M", [{ v: 1_953_234 }])).toEqual([]);
     expect(ungroundedNumbers("revenue 96", [{ v: 100 }])).toEqual([96]);
+  });
+});
+
+describe("segmentNumbers", () => {
+  test("marks only the figures that match the data", () => {
+    const segments = segmentNumbers("Revenue was 1,234.50 across 99 orders.", [{ revenue: 1234.5 }]);
+
+    expect(segments.filter((s) => s.grounded).map((s) => s.text)).toEqual(["1,234.50"]);
+    expect(segments.map((s) => s.text).join("")).toBe("Revenue was 1,234.50 across 99 orders.");
+  });
+
+  test("never marks digits inside a date", () => {
+    const segments = segmentNumbers("In 2026-10 revenue was 10.", [{ month: "2026-10", revenue: 10 }]);
+
+    expect(segments.filter((s) => s.grounded).map((s) => s.text)).toEqual(["10"]);
+  });
+
+  test("returns plain text unchanged when nothing matches", () => {
+    expect(segmentNumbers("nothing to see", [])).toEqual([{ text: "nothing to see", grounded: false }]);
+  });
+
+  test("does not mark the numbers that start a numbered list", () => {
+    const text = "Top 2:\n1. Alpha: 10.50\n2. Beta: 7.25";
+
+    const marked = segmentNumbers(text, [{ a: 1, b: 2, c: 10.5, d: 7.25 }]).filter((s) => s.grounded);
+
+    expect(marked.map((s) => s.text)).toEqual(["2", "10.50", "7.25"]);
   });
 });

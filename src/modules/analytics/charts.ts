@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db/client";
 
-import type { Database } from "./common";
+import type { Database, DateRange } from "./common";
 import { topCustomers } from "./customers";
 import { topProducts } from "./products";
 import { monthlyRevenue, revenueByCategory } from "./sales";
@@ -58,28 +58,33 @@ const monthlySeries = (
   data: rows,
 });
 
-async function seriesFor(metric: ChartMetric, limit: number, db: Database): Promise<Series> {
+async function seriesFor(
+  metric: ChartMetric,
+  limit: number,
+  db: Database,
+  range: DateRange,
+): Promise<Series> {
   switch (metric) {
     case "monthly_revenue":
-      return monthlySeries(await monthlyRevenue({}, db), "Monthly revenue", "revenue", (r) => r.revenue);
+      return monthlySeries(await monthlyRevenue(range, db), "Monthly revenue", "revenue", (r) => r.revenue);
     case "monthly_orders":
-      return monthlySeries(await monthlyRevenue({}, db), "Monthly orders", "orders", (r) => r.orders);
+      return monthlySeries(await monthlyRevenue(range, db), "Monthly orders", "orders", (r) => r.orders);
     case "average_order_value":
       return monthlySeries(
-        await monthlyRevenue({}, db),
+        await monthlyRevenue(range, db),
         "Average order value by month",
         "average order value",
         (r) => r.averageOrderValue,
       );
     case "active_customers":
       return monthlySeries(
-        await monthlyRevenue({}, db),
+        await monthlyRevenue(range, db),
         "Active customers by month",
         "active customers",
         (r) => r.activeCustomers,
       );
     case "revenue_by_category": {
-      const rows = await revenueByCategory({}, db);
+      const rows = await revenueByCategory(range, db);
       return {
         title: "Revenue by category",
         yLabel: "revenue",
@@ -88,7 +93,7 @@ async function seriesFor(metric: ChartMetric, limit: number, db: Database): Prom
       };
     }
     case "top_products": {
-      const rows = await topProducts(limit, "revenue", {}, db);
+      const rows = await topProducts(limit, "revenue", range, db);
       return {
         title: `Top ${limit} products by revenue`,
         yLabel: "revenue",
@@ -113,7 +118,8 @@ export async function buildChart(
   chartType?: ChartType,
   limit = 5,
   db: Database = getDb(),
+  range: DateRange = {},
 ): Promise<ChartSpec> {
-  const series = await seriesFor(metric, limit, db);
+  const series = await seriesFor(metric, limit, db, range);
   return { metric, chartType: chartType ?? DEFAULT_TYPE[metric], ...series };
 }

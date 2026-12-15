@@ -5,3 +5,6 @@ export * from "./products";
 export * from "./sales";
 export * from "./semantic";
 export * from "./charts";
+export * from "./dashboard";
+export * from "./insights";
+export * from "./range";

@@ -16,6 +16,8 @@ import type {
   SalesSummary,
 } from "@/modules/analytics";
 
+import { formatCount, formatMoney } from "@/lib/format";
+
 import type { ToolResult } from "./tools";
 
 export const UNSUPPORTED =
@@ -24,11 +26,9 @@ export const UNSUPPORTED =
   '"Which customers have not purchased recently?" or "Why did revenue decline last month?"';
 
 const DRIVERS_SHOWN = 4;
-const moneyFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const countFormat = new Intl.NumberFormat("en-US");
 
-export const money = (x: number): string => moneyFormat.format(x);
-const count = (n: number): string => countFormat.format(n);
+export const money = formatMoney;
+const count = formatCount;
 
 function sales(d: SalesSummary): string {
   const base =

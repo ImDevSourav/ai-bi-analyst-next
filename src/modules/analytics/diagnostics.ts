@@ -11,6 +11,7 @@
  */
 import { sql } from "drizzle-orm";
 
+import { formatCount, formatMoney } from "@/lib/format";
 import { getDb } from "@/server/db/client";
 
 import {
@@ -160,8 +161,12 @@ function movers(
     .slice(0, count);
 }
 
-const describeChange = (what: string, from: number, to: number) =>
-  `${what} went from ${from} to ${to} (${pctChange(to, from) ?? "n/a"}%)`;
+const describeChange = (
+  what: string,
+  from: number,
+  to: number,
+  format: (n: number) => string = formatCount,
+) => `${what} went from ${format(from)} to ${format(to)} (${pctChange(to, from) ?? "n/a"}%)`;
 
 function buildDrivers(
   cur: SalesSummary,
@@ -176,7 +181,7 @@ function buildDrivers(
     {
       factor: "average order value",
       impact: aovEffect,
-      detail: describeChange("AOV", prev.averageOrderValue, cur.averageOrderValue),
+      detail: describeChange("AOV", prev.averageOrderValue, cur.averageOrderValue, formatMoney),
     },
   ];
   for (const c of categories.slice(0, 3)) {
@@ -184,7 +189,7 @@ function buildDrivers(
       drivers.push({
         factor: `category: ${c.label}`,
         impact: c.change,
-        detail: describeChange(`${c.label} revenue`, c.previousRevenue, c.revenue),
+        detail: describeChange(`${c.label} revenue`, c.previousRevenue, c.revenue, formatMoney),
       });
     }
   }

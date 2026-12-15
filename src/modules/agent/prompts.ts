@@ -21,6 +21,7 @@ Rules:
 - The data covers ${start} to ${end}. "Last month" means the latest complete month, ${lastMonth}.
   Revenue counts completed orders only.
 - Answer in a few short sentences or a short list. Mention the period the numbers cover.
+- Write plain text. Use "- " for bullet lists, and no other markdown (no bold, headings or tables).
 - Amounts have no currency in the data, so write them as plain numbers (no $ or other symbol).
 `;
 }

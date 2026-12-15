@@ -2,7 +2,7 @@
 
 An AI business analyst for e-commerce data. Ask questions in plain English and get answers computed from real data: the LLM only chooses which analysis to run, the numbers come from SQL, and every figure in an answer is verified against the data.
 
-> Status: Phases 0–2 done (foundation, analytics core, streaming agent). See the roadmap below.
+> Status: Phases 0–3 done: analytics core, streaming agent and the product UI (dashboard, chat with inline charts and a provenance panel). See the roadmap below.
 
 ## Stack
 
@@ -30,6 +30,22 @@ Checks that CI runs: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. I
 - `src/modules/analytics` holds the metric logic. `semantic.ts` defines each metric once; all queries compose from it.
 - `src/modules/analytics/__fixtures__/golden.json` holds the numbers the original Python implementation produced. `parity.test.ts` proves this port reproduces them exactly.
 
+## Using it
+
+- **Dashboard** (`/`): the finding first (what moved revenue last month), then KPIs, charts, top products and computed insights. The date range lives in the URL, so a filtered view can be shared.
+- **Ask the analyst** (`/ask`): streaming chat. Figures that match the data are underlined, charts render inline, and "How I got this" shows the tools, arguments and raw rows behind each answer.
+
+## Deploy
+
+The app is one Next.js server plus Postgres.
+
+```bash
+docker build -t ai-bi-analyst-next .
+docker run -p 3000:3000 -e DATABASE_URL=postgres://... ai-bi-analyst-next
+```
+
+Run `pnpm db:migrate` and `pnpm db:seed` against the production database once (with `DATABASE_URL` set). On Vercel, set `DATABASE_URL` (for example a Neon connection string) and optionally `LLM_PROVIDER` / `LLM_API_KEY`; no other configuration is needed. `GET /api/health` reports database and model status.
+
 ## The agent
 
 `POST /api/chat` streams an answer using the AI SDK UI message protocol; `POST /api/ask` returns the same answer as JSON (`{ "question": "...", "use_llm": false }` forces deterministic rule-based mode).
@@ -48,12 +64,9 @@ Configure with `LLM_PROVIDER` (`gemini` | `groq` | `anthropic`), `LLM_API_KEY`, 
 | 0 ✅ | Foundation: repo, CI, Docker, Drizzle, seed data |
 | 1 ✅ | Analytics core and semantic layer (parity-tested against the original Python numbers) |
 | 2 ✅ | Streaming agent: typed tools, number guard, fallback, memory |
-| 3 | Product UI: dashboard, chat, charts, provenance panel |
-| 4 | Auth, workspaces, RBAC, row-level security, audit log, API keys |
-| 5 | CSV/Excel upload, column mapping, background ingestion, data-quality report |
-| 6 | Governed text-to-SQL with red-team tests |
-| 7 | Saved dashboards, sharing, exports, anomaly alerts, email digest |
-| 8 | Eval suite in CI, Langfuse tracing, MCP server, E2E tests |
-| 9 | Forecasting, revenue waterfall, performance benchmarks, deploy |
+| 3 ✅ | **Product v1**: dashboard, streaming chat, inline charts, provenance panel, insights, production Docker image and deploy notes |
+| 4 | **SaaS platform**: auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
+| 5 | **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
+| 6 | **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
 
 Seed data lives in `data/seed/` (copied from the original Python project).
