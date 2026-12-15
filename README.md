@@ -15,12 +15,22 @@ Requires Node 22+, pnpm and Docker.
 ```bash
 nvm use                       # picks Node 22 from .nvmrc
 pnpm install
-cp .env.example .env.local    # then set the DATABASE_URL port to 5434
-pnpm db:up                    # Postgres in Docker (host port 5434)
-pnpm db:migrate
-pnpm db:seed                  # clean data/seed/*.csv and load it into Postgres
-pnpm dev                      # http://localhost:3000, health at /api/health
+cp .env.example .env.local    # then set the variables below
+pnpm db:up                    # Postgres in Docker (host port 5434) plus the restricted app role
+pnpm db:migrate               # runs as DATABASE_ADMIN_URL
+pnpm dev                      # http://localhost:3000
 ```
+
+Variables for `.env.local`:
+
+| Variable | Value for local development |
+|---|---|
+| `DATABASE_URL` | `postgres://bi_app:bi_app@localhost:5434/bi_analyst` (the restricted app role) |
+| `DATABASE_ADMIN_URL` | `postgres://postgres:postgres@localhost:5434/bi_analyst` (migrations only) |
+| `BETTER_AUTH_SECRET` | any random string of 32+ characters (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | `http://localhost:3000` |
+
+Create an account at `/sign-up`; you get a workspace of your own and can load the sample store from the empty dashboard. `pnpm db:seed` is a developer shortcut that creates a stand-alone "Sample data" workspace.
 
 Checks that CI runs: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. Integration tests need `DATABASE_URL` and seed the database themselves.
 
@@ -29,6 +39,16 @@ Checks that CI runs: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. I
 - `src/modules/ingestion` cleans raw CSVs with explicit, tested rules and reports every fix applied.
 - `src/modules/analytics` holds the metric logic. `semantic.ts` defines each metric once; all queries compose from it.
 - `src/modules/analytics/__fixtures__/golden.json` holds the numbers the original Python implementation produced. `parity.test.ts` proves this port reproduces them exactly.
+
+## Accounts, workspaces and security
+
+- **Workspaces.** Every user has at least one workspace (a Better Auth organization). Roles: *owner* and *admin* manage data, members, API keys and the audit log; *member* can read the dashboard and ask questions. Invitations are links an admin copies from Settings, Members.
+- **Tenant isolation is enforced by Postgres.** Each business table has a `workspace_id` and a row-level security policy keyed on the `app.workspace_id` setting, which the app sets per query inside a short transaction. The app connects as `bi_app`, a role with no superuser or `BYPASSRLS` rights, so a missing `WHERE` clause returns nothing instead of leaking another workspace's rows. `GET /api/health` reports `rowLevelSecurity: true` when this is in effect, and `src/server/db/tenant-isolation.test.ts` proves it.
+- **API keys.** Read-only keys (`Authorization: Bearer biak_...`) for `POST /api/v1/ask` and `GET /api/v1/kpis`. Only a SHA-256 hash is stored; the key is shown once.
+- **Rate limits.** 20 questions and 60 KPI reads per minute per user or key, counted in Postgres so they hold across server instances. Exceeding them returns `429` with `Retry-After`.
+- **Audit log.** Who asked what, who created or revoked a key, who changed membership or loaded data, per workspace.
+
+In production create the restricted role yourself (see `docker/initdb/01-app-role.sql`), run migrations with the owner's connection string, and give the app the restricted role's.
 
 ## Using it
 
@@ -65,7 +85,7 @@ Configure with `LLM_PROVIDER` (`gemini` | `groq` | `anthropic`), `LLM_API_KEY`, 
 | 1 ✅ | Analytics core and semantic layer (parity-tested against the original Python numbers) |
 | 2 ✅ | Streaming agent: typed tools, number guard, fallback, memory |
 | 3 ✅ | **Product v1**: dashboard, streaming chat, inline charts, provenance panel, insights, production Docker image and deploy notes |
-| 4 | **SaaS platform**: auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
+| 4 | **SaaS platform** (4a ✅ accounts, workspaces, roles, row-level security, audit log, API keys, rate limits; 4b upload and ingestion): auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
 | 5 | **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
 | 6 | **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
 

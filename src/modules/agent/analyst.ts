@@ -12,11 +12,11 @@
  */
 import { generateText, stepCountIs, type ModelMessage } from "ai";
 
-import { dataRange, latestCompleteMonth, type ChartSpec } from "@/modules/analytics";
+import { dataRange, hasData, latestCompleteMonth, type ChartSpec } from "@/modules/analytics";
 import { getDb } from "@/server/db/client";
 import { getEnv } from "@/server/env";
 
-import { UNSUPPORTED, renderAll } from "./answers";
+import { NO_DATA_MESSAGE, UNSUPPORTED, renderAll } from "./answers";
 import { ungroundedNumbers } from "./guard";
 import { LlmError, getModelRunner, type ModelRunner } from "./llm";
 import { systemPrompt } from "./prompts";
@@ -186,6 +186,13 @@ export async function ask(question: string, options: AskOptions = {}): Promise<A
   if (BLOCKED.test(q)) {
     return {
       ...finish(q, "I can only read and analyse the data. I can't change or delete anything.", "rejected", [], []),
+      supported: false,
+    };
+  }
+
+  if (!(await hasData(getDb()))) {
+    return {
+      ...finish(q, NO_DATA_MESSAGE, "fallback", [], []),
       supported: false,
     };
   }

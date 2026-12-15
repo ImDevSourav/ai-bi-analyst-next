@@ -1,0 +1,12 @@
+import { toNextJsHandler } from "better-auth/next-js";
+
+import { getAuth } from "@/server/auth/auth";
+
+// Created per request from the lazily initialised instance, so the build never needs secrets.
+export function GET(request: Request): Promise<Response> {
+  return toNextJsHandler(getAuth()).GET(request);
+}
+
+export function POST(request: Request): Promise<Response> {
+  return toNextJsHandler(getAuth()).POST(request);
+}

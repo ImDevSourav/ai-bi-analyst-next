@@ -1,11 +1,21 @@
-import path from "node:path";
+import { eq } from "drizzle-orm";
 
 import { seedFromDirectory } from "../modules/ingestion/seed";
-import { closeDb, getDb } from "../server/db/client";
+import { closeDb, getRawDb } from "../server/db/client";
+import { organization } from "../server/db/schema";
+import { OTHER_WORKSPACE_ID, TEST_WORKSPACE_ID } from "./workspaces";
 
-/** Seed the database once before any integration test runs. */
+async function ensureWorkspace(id: string, slug: string): Promise<void> {
+  const db = getRawDb();
+  const [existing] = await db.select({ id: organization.id }).from(organization).where(eq(organization.id, id));
+  if (!existing) await db.insert(organization).values({ id, name: slug, slug, createdAt: new Date() });
+}
+
+/** Seed the sample dataset into a test workspace, and an empty second workspace for isolation tests. */
 export default async function setup(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
-  await seedFromDirectory(path.resolve("data", "seed"), getDb());
+  await ensureWorkspace(TEST_WORKSPACE_ID, "test-workspace");
+  await ensureWorkspace(OTHER_WORKSPACE_ID, "other-workspace");
+  await seedFromDirectory(TEST_WORKSPACE_ID);
   await closeDb();
 }

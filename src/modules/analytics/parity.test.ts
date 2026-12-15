@@ -3,10 +3,10 @@
  * original Python implementation produced from the same CSV data.
  * Runs against Postgres (DATABASE_URL); the database is seeded in global setup.
  */
-import { afterAll, describe, expect, test } from "vitest";
+import { expect, test } from "vitest";
 
 import { camelize, expectClose } from "../../test/parity";
-import { closeDb } from "@/server/db/client";
+import { describeWithDb } from "../../test/db";
 import golden from "./__fixtures__/golden.json";
 import {
   customerSummary,
@@ -41,11 +41,7 @@ const normalizeExplanation = (e: Record<string, any>) => // eslint-disable-line 
     biggestProductDeclines: relabel(e.biggestProductDeclines, "product"),
   });
 
-describe.skipIf(!process.env.DATABASE_URL)("analytics parity with the Python implementation", () => {
-  afterAll(async () => {
-    await closeDb();
-  });
-
+describeWithDb("analytics parity with the Python implementation", () => {
   test("sales summary, all time and for Q1 2026", async () => {
     expectClose(await salesSummary(), expected.salesSummary);
     expectClose(await salesSummary(Q1_2026), expected.salesSummaryQ12026);

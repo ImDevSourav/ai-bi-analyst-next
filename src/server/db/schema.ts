@@ -2,67 +2,152 @@ import { sql } from "drizzle-orm";
 import {
   check,
   date,
+  foreignKey,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
+  primaryKey,
   text,
+  timestamp,
+  uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
+
+import { organization, user } from "./auth-schema";
+
+export * from "./auth-schema";
 
 export const ORDER_STATUSES = ["completed", "cancelled", "returned"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const customers = pgTable("customers", {
-  id: integer("customer_id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email"),
-  city: text("city").notNull(),
-  signupDate: date("signup_date", { mode: "string" }).notNull(),
-});
+/**
+ * Every business table carries `workspace_id` (the Better Auth organization id) and is
+ * protected by a row-level security policy, so one workspace can never read another's rows.
+ */
+const workspaceId = () =>
+  uuid("workspace_id")
+    .notNull()
+    .references(() => organization.id, { onDelete: "cascade" });
 
-export const products = pgTable("products", {
-  id: integer("product_id").primaryKey(),
-  name: text("name").notNull(),
-  category: text("category").notNull(),
-  price: numeric("price", { precision: 12, scale: 2 }).notNull(),
-});
+export const customers = pgTable(
+  "customers",
+  {
+    workspaceId: workspaceId(),
+    id: integer("customer_id").notNull(),
+    name: text("name").notNull(),
+    email: text("email"),
+    city: text("city").notNull(),
+    signupDate: date("signup_date", { mode: "string" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.id] })],
+);
+
+export const products = pgTable(
+  "products",
+  {
+    workspaceId: workspaceId(),
+    id: integer("product_id").notNull(),
+    name: text("name").notNull(),
+    category: text("category").notNull(),
+    price: numeric("price", { precision: 12, scale: 2 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.id] })],
+);
 
 export const orders = pgTable(
   "orders",
   {
-    id: integer("order_id").primaryKey(),
-    customerId: integer("customer_id")
-      .notNull()
-      .references(() => customers.id),
+    workspaceId: workspaceId(),
+    id: integer("order_id").notNull(),
+    customerId: integer("customer_id").notNull(),
     orderDate: date("order_date", { mode: "string" }).notNull(),
     status: text("status").notNull(),
   },
   (t) => [
-    index("idx_orders_date").on(t.orderDate),
-    index("idx_orders_customer").on(t.customerId),
-    check(
-      "orders_status_check",
-      sql`${t.status} in ('completed', 'cancelled', 'returned')`,
-    ),
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    foreignKey({
+      columns: [t.workspaceId, t.customerId],
+      foreignColumns: [customers.workspaceId, customers.id],
+    }),
+    index("idx_orders_date").on(t.workspaceId, t.orderDate),
+    index("idx_orders_customer").on(t.workspaceId, t.customerId),
+    check("orders_status_check", sql`${t.status} in ('completed', 'cancelled', 'returned')`),
   ],
 );
 
 export const orderItems = pgTable(
   "order_items",
   {
-    id: integer("order_item_id").primaryKey(),
-    orderId: integer("order_id")
-      .notNull()
-      .references(() => orders.id),
-    productId: integer("product_id")
-      .notNull()
-      .references(() => products.id),
+    workspaceId: workspaceId(),
+    id: integer("order_item_id").notNull(),
+    orderId: integer("order_id").notNull(),
+    productId: integer("product_id").notNull(),
     quantity: integer("quantity").notNull(),
     unitPrice: numeric("unit_price", { precision: 12, scale: 2 }).notNull(),
   },
   (t) => [
-    index("idx_items_order").on(t.orderId),
-    index("idx_items_product").on(t.productId),
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    foreignKey({
+      columns: [t.workspaceId, t.orderId],
+      foreignColumns: [orders.workspaceId, orders.id],
+    }),
+    foreignKey({
+      columns: [t.workspaceId, t.productId],
+      foreignColumns: [products.workspaceId, products.id],
+    }),
+    index("idx_items_order").on(t.workspaceId, t.orderId),
+    index("idx_items_product").on(t.workspaceId, t.productId),
     check("order_items_quantity_check", sql`${t.quantity} > 0`),
   ],
+);
+
+/** Who did what in a workspace. Row-level security keeps each workspace's log private. */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: workspaceId(),
+    actorId: uuid("actor_id").references(() => user.id, { onDelete: "set null" }),
+    /** "api-key" when the request was authenticated by a key rather than a session. */
+    actorType: text("actor_type").notNull().default("user"),
+    action: text("action").notNull(),
+    target: text("target"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("idx_audit_workspace_time").on(t.workspaceId, t.createdAt)],
+);
+
+/**
+ * Keys are shown once and stored only as a SHA-256 hash. Looked up by hash before the
+ * workspace is known, so this table is not behind row-level security: every query
+ * that lists or changes keys filters by workspace explicitly.
+ */
+export const apiKeys = pgTable(
+  "api_keys",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: workspaceId(),
+    name: text("name").notNull(),
+    keyPrefix: text("key_prefix").notNull(),
+    keyHash: text("key_hash").notNull(),
+    createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("api_keys_hash_idx").on(t.keyHash), index("api_keys_workspace_idx").on(t.workspaceId)],
+);
+
+/** Fixed-window request counters, shared across server instances. */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
 );

@@ -54,8 +54,7 @@ export async function queryRows<T extends Record<string, unknown>>(
   db: Database,
   query: SQL,
 ): Promise<T[]> {
-  const result = await db.execute<T>(query);
-  return Array.from(result) as unknown as T[];
+  return db.execute<T>(query);
 }
 
 export async function queryScalar<T>(db: Database, query: SQL): Promise<T | null> {
@@ -73,4 +72,10 @@ export async function dataRange(db: Database): Promise<{ start: string; end: str
   );
   if (!row?.first || !row.last) throw new Error("no orders in the database; seed data first");
   return { start: row.first, end: row.last };
+}
+
+/** False for a brand-new workspace that has no orders yet. */
+export async function hasData(db: Database): Promise<boolean> {
+  const exists = await queryScalar<boolean>(db, sql`select exists (select 1 from orders)`);
+  return exists === true;
 }

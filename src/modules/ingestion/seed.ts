@@ -3,13 +3,15 @@ import path from "node:path";
 
 import { parse } from "csv-parse/sync";
 
-import type { Database } from "@/server/db/client";
+import { withWorkspaceTx } from "@/server/db/client";
 import { customers, orderItems, orders, products } from "@/server/db/schema";
 
-import { cleanAll, type QualityReport, type RawRow, type RawTables } from "./clean";
+import { cleanAll, type CleanTables, type QualityReport, type RawRow, type RawTables } from "./clean";
 
 const TABLE_FILES = ["customers", "products", "orders", "order_items"] as const;
 const INSERT_CHUNK_SIZE = 1000;
+
+export const SAMPLE_DATA_DIRECTORY = path.resolve(process.cwd(), "data", "seed");
 
 export function readRawTables(directory: string): RawTables {
   const entries = TABLE_FILES.map((name) => {
@@ -32,34 +34,38 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return out;
 }
 
-/** Replace all commerce data with the cleaned contents of a CSV folder. */
-export async function seedFromDirectory(
-  directory: string,
-  db: Database,
-): Promise<QualityReport> {
-  const { clean, report } = cleanAll(readRawTables(directory));
-
-  await db.transaction(async (tx) => {
+/** Replace a workspace's commerce data with `clean`, atomically. Other workspaces are untouched. */
+export async function replaceWorkspaceData(workspaceId: string, clean: CleanTables): Promise<void> {
+  await withWorkspaceTx(workspaceId, async (tx) => {
+    // Row-level security limits each delete to this workspace.
     await tx.delete(orderItems);
     await tx.delete(orders);
     await tx.delete(products);
     await tx.delete(customers);
 
     for (const rows of chunk(clean.customers, INSERT_CHUNK_SIZE)) {
-      await tx.insert(customers).values([...rows]);
+      await tx.insert(customers).values(rows.map((r) => ({ ...r, workspaceId })));
     }
     for (const rows of chunk(clean.products, INSERT_CHUNK_SIZE)) {
-      await tx.insert(products).values(rows.map((p) => ({ ...p, price: p.price.toFixed(2) })));
+      await tx.insert(products).values(rows.map((p) => ({ ...p, workspaceId, price: p.price.toFixed(2) })));
     }
     for (const rows of chunk(clean.orders, INSERT_CHUNK_SIZE)) {
-      await tx.insert(orders).values([...rows]);
+      await tx.insert(orders).values(rows.map((r) => ({ ...r, workspaceId })));
     }
     for (const rows of chunk(clean.orderItems, INSERT_CHUNK_SIZE)) {
       await tx
         .insert(orderItems)
-        .values(rows.map((i) => ({ ...i, unitPrice: i.unitPrice.toFixed(2) })));
+        .values(rows.map((i) => ({ ...i, workspaceId, unitPrice: i.unitPrice.toFixed(2) })));
     }
   });
+}
 
+/** Clean the CSVs in `directory` and load them into one workspace. */
+export async function seedFromDirectory(
+  workspaceId: string,
+  directory: string = SAMPLE_DATA_DIRECTORY,
+): Promise<QualityReport> {
+  const { clean, report } = cleanAll(readRawTables(directory));
+  await replaceWorkspaceData(workspaceId, clean);
   return report;
 }

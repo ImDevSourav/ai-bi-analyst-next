@@ -48,7 +48,7 @@ export async function topProducts(
       JOIN order_items oi ON oi.order_id = o.order_id
       JOIN products p ON p.product_id = oi.product_id
       WHERE ${COMPLETED_ORDERS} ${dateFilter(range, ORDER_DATE)}
-      GROUP BY p.product_id
+      GROUP BY p.workspace_id, p.product_id
       ORDER BY ${orderBy} DESC, p.product_id
       LIMIT ${limit}`,
   );
@@ -70,7 +70,7 @@ export async function lowPerformingProducts(
       FROM products p
       LEFT JOIN order_items oi ON oi.product_id = p.product_id
       LEFT JOIN orders o ON o.order_id = oi.order_id AND ${COMPLETED_ORDERS} ${dateFilter(range, ORDER_DATE)}
-      GROUP BY p.product_id
+      GROUP BY p.workspace_id, p.product_id
       ORDER BY revenue ASC, p.product_id
       LIMIT ${limit}`,
   );

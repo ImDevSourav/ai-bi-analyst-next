@@ -22,7 +22,7 @@ const PER_CUSTOMER = sql`
   FROM customers c
   LEFT JOIN orders o ON o.customer_id = c.customer_id AND ${COMPLETED_ORDERS}
   LEFT JOIN order_items oi ON oi.order_id = o.order_id
-  GROUP BY c.customer_id`;
+  GROUP BY c.workspace_id, c.customer_id`;
 
 export interface CustomerSummary {
   totalCustomers: number;

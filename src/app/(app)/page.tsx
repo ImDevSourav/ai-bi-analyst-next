@@ -7,15 +7,25 @@ import { InsightsList } from "@/components/dashboard/insights-list";
 import { KpiStrip } from "@/components/dashboard/kpi-strip";
 import { RevenueStory } from "@/components/dashboard/revenue-story";
 import { TopProductsTable } from "@/components/dashboard/top-products-table";
+import { EmptyWorkspace } from "@/components/dashboard/empty-workspace";
+import { hasData } from "@/modules/analytics/common";
 import { loadDashboard } from "@/modules/analytics/dashboard";
 import { parseRange } from "@/modules/analytics/range";
+import { requirePageContext } from "@/server/auth/context";
+import { can } from "@/server/auth/permissions";
+import { getDb, runWithWorkspace } from "@/server/db/client";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 type SearchParams = Promise<{ start?: string | string[]; end?: string | string[] }>;
 
 async function DashboardContent({ searchParams }: { searchParams: SearchParams }) {
-  const data = await loadDashboard(parseRange(await searchParams));
+  const context = await requirePageContext();
+  const range = parseRange(await searchParams);
+  const data = await runWithWorkspace(context.workspaceId, async () =>
+    (await hasData(getDb())) ? loadDashboard(range) : null,
+  );
+  if (!data) return <EmptyWorkspace canImport={can(context.role, "data:import")} />;
 
   return (
     <div className="flex flex-col gap-12">

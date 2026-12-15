@@ -20,7 +20,10 @@ jobs:
           --health-cmd "pg_isready -U postgres -d bi_analyst"
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/bi_analyst
+      # Migrations run as the database owner; the app and tests run as the restricted role,
+      # so row-level security is enforced exactly as in production.
+      DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/bi_analyst
+      DATABASE_URL: postgres://bi_app:bi_app@localhost:5432/bi_analyst
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -29,8 +32,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Create the restricted app role
+        run: psql "$DATABASE_ADMIN_URL" -f docker/initdb/01-app-role.sql
+      - run: pnpm db:migrate
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm db:migrate
       - run: pnpm test
       - run: pnpm build

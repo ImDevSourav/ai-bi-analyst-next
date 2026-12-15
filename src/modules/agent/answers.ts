@@ -25,6 +25,9 @@ export const UNSUPPORTED =
   '"What were the top 5 products by revenue?", "Show monthly revenue as a chart", ' +
   '"Which customers have not purchased recently?" or "Why did revenue decline last month?"';
 
+export const NO_DATA_MESSAGE =
+  "This workspace has no data yet. Load the sample data or upload your own from Settings, then ask again.";
+
 const DRIVERS_SHOWN = 4;
 
 export const money = formatMoney;
