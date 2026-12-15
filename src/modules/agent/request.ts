@@ -36,3 +36,9 @@ export function parseChat(body: unknown): { question: string; history: HistoryMe
     history: turns.slice(0, -1).slice(-MAX_HISTORY_MESSAGES),
   };
 }
+
+/** Body of `POST /api/ask` and `POST /api/v1/ask`. */
+export const askRequestSchema = z.object({
+  question: z.string().describe("The question, 3 to 500 characters"),
+  use_llm: z.boolean().default(true).describe("false forces deterministic rule-based answers"),
+});
