@@ -25,7 +25,8 @@ export type AuditAction =
   | "share_link.created"
   | "share_link.revoked"
   | "alerts.settings_changed"
-  | "alerts.digest_sent";
+  | "alerts.digest_sent"
+  | "mcp.tool_called";
 
 export interface AuditEvent {
   readonly workspaceId: string;
