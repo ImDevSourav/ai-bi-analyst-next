@@ -15,32 +15,47 @@ const DATE_PATTERN = new RegExp(
   ].join("|"),
   "gi",
 );
-const NUMBER_PATTERN = /(?<![\w.])-?\d[\d,]*(?:\.\d+)?\s*(?:[kKmM](?![a-zA-Z]))?%?/g;
+const NUMBER_PATTERN = /(?<![\w.])-?\d[\d,]*(?:\.\d+)?\s*(?:[kKmM](?![a-zA-Z]))?(?:%|\s+percent\b)?/g;
 
 const THOUSAND = 1_000;
 const MILLION = 1_000_000;
+const FLOAT_SLACK = 1e-9;
 const SMALL_COUNT_MAX = 12;
 const YEAR_MIN = 2000;
 const YEAR_MAX = 2100;
-const LARGE_NUMBER_THRESHOLD = 1000;
-const LARGE_NUMBER_TOLERANCE = 0.05; // "1.95M" for 1,953,234
-const SMALL_NUMBER_TOLERANCE = 0.006;
-const MIN_ABSOLUTE_TOLERANCE = 0.011;
 
-export function parseNumbers(text: string): number[] {
+/** A figure as written: its value, how precisely it was written, and whether it is a percentage. */
+export interface StatedNumber {
+  readonly value: number;
+  /** The size of one step in the last digit written: "76.6k" is 100, "248.65" is 0.01. */
+  readonly unit: number;
+  readonly percent: boolean;
+  /** Written with a k or m suffix, so it is a rounded display of a larger figure. */
+  readonly abbreviated: boolean;
+}
+
+export function parseStatedNumbers(text: string): StatedNumber[] {
   const withoutDates = (text ?? "").replace(DATE_PATTERN, " "); // dates aren't metrics
-  const numbers: number[] = [];
+  const stated: StatedNumber[] = [];
   for (const raw of withoutDates.match(NUMBER_PATTERN) ?? []) {
-    let digits = raw.replace(/,/g, "").replace(/%/g, "").trim();
+    const percent = /%|percent/i.test(raw);
+    let digits = raw.replace(/,/g, "").replace(/%|\s+percent/gi, "").trim();
     let multiplier = 1;
     const suffix = digits.slice(-1).toLowerCase();
     if (suffix === "k") multiplier = THOUSAND;
     if (suffix === "m") multiplier = MILLION;
     if (multiplier !== 1) digits = digits.slice(0, -1);
-    const value = Number(digits.trim());
-    if (Number.isFinite(value)) numbers.push(value * multiplier);
+    digits = digits.trim();
+    const value = Number(digits);
+    if (!Number.isFinite(value)) continue;
+    const decimals = digits.includes(".") ? digits.split(".")[1].length : 0;
+    stated.push({ value: value * multiplier, unit: multiplier * 10 ** -decimals, percent, abbreviated: multiplier !== 1 });
   }
-  return numbers;
+  return stated;
+}
+
+export function parseNumbers(text: string): number[] {
+  return parseStatedNumbers(text).map((n) => n.value);
 }
 
 export function collectNumbers(value: unknown, found: Set<number> = new Set()): Set<number> {
@@ -60,17 +75,18 @@ export function collectNumbers(value: unknown, found: Set<number> = new Set()): 
   return found;
 }
 
-function isClose(stated: number, known: number): boolean {
-  // allow display rounding: 1,953,234 -> "1.95M"
-  const tolerance =
-    Math.abs(stated) < LARGE_NUMBER_THRESHOLD
-      ? Math.max(MIN_ABSOLUTE_TOLERANCE, Math.abs(known) * SMALL_NUMBER_TOLERANCE)
-      : Math.abs(known) * LARGE_NUMBER_TOLERANCE;
-  return Math.abs(stated - known) <= tolerance;
+/**
+ * A stated figure must match the data to the precision it was written with: "248.65" must equal
+ * 248.65 and "76,585" may be a rounded 76,585.37. Abbreviations ("76.6k") get one full unit, since
+ * models round or truncate them freely. Looser matching would let a near-miss like 76,885 through.
+ */
+function isClose(stated: StatedNumber, known: number): boolean {
+  const tolerance = stated.abbreviated ? stated.unit : stated.unit / 2;
+  return Math.abs(stated.value - known) <= tolerance + FLOAT_SLACK;
 }
 
-const isAlwaysAllowed = (n: number) =>
-  Number.isInteger(n) && ((n >= 0 && n <= SMALL_COUNT_MAX) || (n >= YEAR_MIN && n <= YEAR_MAX));
+const isAlwaysAllowed = (n: StatedNumber) =>
+  !n.percent && Number.isInteger(n.value) && ((n.value >= 0 && n.value <= SMALL_COUNT_MAX) || (n.value >= YEAR_MIN && n.value <= YEAR_MAX));
 
 /** Numbers in `answer` that appear in neither the tool results nor the question. */
 export function ungroundedNumbers(
@@ -80,9 +96,9 @@ export function ungroundedNumbers(
 ): number[] {
   const known = [...collectNumbers(sources)];
   const allowed = new Set(parseNumbers(question));
-  return parseNumbers(answer).filter(
-    (n) => !allowed.has(n) && !isAlwaysAllowed(n) && !known.some((v) => isClose(n, v)),
-  );
+  return parseStatedNumbers(answer)
+    .filter((n) => !allowed.has(n.value) && !isAlwaysAllowed(n) && !known.some((v) => isClose(n, v)))
+    .map((n) => n.value);
 }
 
 export interface TextSegment {
@@ -103,7 +119,7 @@ export function segmentNumbers(text: string, sources: readonly unknown[]): TextS
     const raw = match[0].trimEnd();
     const insideDate = dateSpans.some(([from, to]) => start >= from && start < to);
     const isListMarker = /(^|\n)$/.test(text.slice(0, start)) && /^\d+\.\s/.test(text.slice(start));
-    const [value] = parseNumbers(raw);
+    const [value] = parseStatedNumbers(raw);
     if (insideDate || isListMarker || value === undefined || !known.some((v) => isClose(value, v))) continue;
     if (start > cursor) segments.push({ text: text.slice(cursor, start), grounded: false });
     segments.push({ text: raw, grounded: true });
