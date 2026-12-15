@@ -46,6 +46,13 @@ function modeLine(meta: ResponseMeta): string {
   return "Built directly from the tool results below, without a model.";
 }
 
+/** Tool results shaped like `{ rows: [...] }` (SQL queries) show as a table too. */
+function tableRows(data: unknown): Record<string, unknown>[] | null {
+  if (isRecordArray(data)) return data;
+  const rows = data !== null && typeof data === "object" ? (data as { rows?: unknown }).rows : undefined;
+  return isRecordArray(rows) ? rows : null;
+}
+
 export function Provenance({ meta }: { meta: ResponseMeta }) {
   const replaced = meta.notes.some((n) => n.includes("unverified"));
   return (
@@ -75,8 +82,8 @@ export function Provenance({ meta }: { meta: ResponseMeta }) {
             ))}
           </ul>
         )}
-        {isRecordArray(meta.data) ? (
-          <DataTable rows={meta.data} />
+        {tableRows(meta.data) ? (
+          <DataTable rows={tableRows(meta.data) ?? []} />
         ) : meta.data ? (
           <pre className="max-h-64 overflow-auto rounded bg-surface p-3 text-xs">{JSON.stringify(meta.data, null, 2)}</pre>
         ) : null}

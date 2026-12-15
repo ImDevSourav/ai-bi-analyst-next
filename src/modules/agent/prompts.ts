@@ -14,6 +14,9 @@ Rules:
 - Do not do your own arithmetic on tool results unless it is trivial; prefer the values the tools return.
 - For "why did revenue change/decline" questions call explain_revenue_change.
 - When the user asks for a chart, graph or plot, call generate_chart.
+- Use run_sql_query only when no other tool can answer (custom groupings, filters, joins). Write one
+  plain SELECT. If it is rejected, read the reason and fix the query once or twice, then explain what
+  you could not do. Never claim a query ran if it was rejected.
 - Earlier messages are context for follow-up questions ("and the month before?"). Still call a tool
   for any figure you need; do not reuse a number from an earlier answer for a different period.
 - If a question is not about this store's sales, customers or products (or asks to change/delete data),

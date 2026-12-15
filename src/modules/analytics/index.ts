@@ -10,3 +10,6 @@ export * from "./insights";
 export * from "./range";
 export * from "./forecast";
 export * from "./waterfall";
+export * from "./sql/run";
+export * from "./sql/schema-doc";
+export { MAX_SQL_LENGTH } from "./sql/validate";

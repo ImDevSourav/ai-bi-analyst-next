@@ -86,6 +86,42 @@ export function withWorkspaceTx<T>(workspaceId: string, fn: (tx: Tx) => Promise<
   });
 }
 
+/** The role governed queries run as: it can read the four business tables and nothing else. */
+const QUERY_ROLE = "bi_query";
+
+export class ScopeEscapedError extends Error {
+  constructor() {
+    super("the query changed its workspace scope");
+    this.name = "ScopeEscapedError";
+  }
+}
+
+/**
+ * One read-only transaction for untrusted SQL: scoped to the workspace, limited to the query
+ * role, and cancelled after `timeoutMs`. Afterwards it checks that the workspace setting was
+ * not changed by the query (for example through set_config), and fails if it was.
+ */
+export function withGovernedReadTx<T>(
+  workspaceId: string,
+  timeoutMs: number,
+  fn: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  const id = assertWorkspaceId(workspaceId);
+  if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) throw new Error("timeout must be a positive integer");
+  return getRawDb().transaction(
+    async (tx) => {
+      await tx.execute(setWorkspace(id));
+      await tx.execute(sql.raw(`set local statement_timeout = ${timeoutMs}`));
+      await tx.execute(sql.raw(`set local role ${QUERY_ROLE}`));
+      const result = await fn(tx);
+      const [after] = Array.from(await tx.execute(sql`select current_setting('app.workspace_id', true) as id`));
+      if (after?.id !== id) throw new ScopeEscapedError();
+      return result;
+    },
+    { accessMode: "read only" },
+  );
+}
+
 function scopedDatabase(workspaceId: string): Database {
   return {
     execute: (query) =>

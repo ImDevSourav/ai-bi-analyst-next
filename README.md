@@ -88,6 +88,16 @@ Run `pnpm db:migrate` and `pnpm db:seed` against the production database once (w
 
 Configure with `LLM_PROVIDER` (`gemini` | `groq` | `anthropic`), `LLM_API_KEY`, and optionally `LLM_MODEL`, `LLM_FALLBACK_MODELS` (comma separated) and `LLM_TIMEOUT_MS`. Without a key the app runs fully in rule-based mode.
 
+## Governed text-to-SQL
+
+For questions no fixed tool covers, the model can call `run_sql_query`. Model-written SQL is untrusted, so it passes three gates (`src/modules/analytics/sql/`):
+
+1. **Validator.** The text is parsed; only a single `SELECT` (CTEs and unions allowed) over `customers`, `products`, `orders` and `order_items` is accepted, using an allow-list of functions. Multiple statements, DDL/DML, locking clauses, other schemas and system catalogs, `pg_sleep`, `set_config`, file and large-object functions, and WITH names that shadow real tables are all refused with a reason the model can act on. The whole parsed tree is walked, so nothing is accepted just because it sits in an unusual clause.
+2. **Read-only transaction as a narrow role.** The query runs in a `READ ONLY` transaction with a 5 second timeout, after `SET LOCAL ROLE bi_query`, a role created by migration `0004` that can read only the four business tables. Auth tables, API keys and the audit log are unreachable even if the validator had a bug. Row-level security still applies, so a hand-written `workspace_id` filter finds nothing in another workspace.
+3. **Scope check.** After the query, the transaction verifies `app.workspace_id` is unchanged and rolls back otherwise. Results are capped at 100 rows and still go through the number guard.
+
+`src/modules/analytics/sql/*.test.ts` is the red-team suite: 40+ hostile queries against the validator, and a second suite that skips the validator to prove the database layer holds by itself. One honest limit: `SET ROLE` can always return to the session role, so the role layer protects against a flawed allow-list, not against an attacker who can already run arbitrary statements. The single-statement rule in the validator is what prevents that.
+
 ## Forecast and revenue bridge
 
 - **Revenue bridge** (waterfall): last month to this month, with the five categories that moved it most and an "Other categories" remainder, so the steps add up exactly.
@@ -103,7 +113,7 @@ Configure with `LLM_PROVIDER` (`gemini` | `groq` | `anthropic`), `LLM_API_KEY`, 
 | 2 ✅ | Streaming agent: typed tools, number guard, fallback, memory |
 | 3 ✅ | **Product v1**: dashboard, streaming chat, inline charts, provenance panel, insights, production Docker image and deploy notes |
 | 4 ✅ | **SaaS platform** ✅ accounts, workspaces, roles, row-level security, audit log, API keys, rate limits, plus CSV/Excel upload with column mapping, background import and a data-quality report: auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
-| 5 | 🚧 (revenue bridge and forecasting done) **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
+| 5 | 🚧 (bridge, forecasting and governed SQL done) **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
 | 6 | **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
 
 Seed data lives in `data/seed/` (copied from the original Python project).

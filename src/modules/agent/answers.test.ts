@@ -15,6 +15,7 @@ const CASES: [string, Record<string, unknown>, RegExp][] = [
   ["get_top_customers", { limit: 2 }, /^Top customers by lifetime revenue:/],
   ["explain_revenue_change", {}, /^Revenue (declined|increased|was flat) in \d{4}-\d{2}/],
   ["forecast_revenue", { months: 2 }, /^Projected revenue:\n- \d{4}-\d{2}: [\d,]+\.\d{2} \(95% range .* to .*\)\n- /],
+  ["run_sql_query", { sql: "select status, count(*) as n from orders group by status order by status" }, /^Query result \(3 rows\):\n- status: cancelled, n: \d+/],
   ["generate_chart", { metric: "top_products" }, /chart, built from 5 data points\.$/],
 ];
 

@@ -57,4 +57,15 @@ describeWithDb("tool registry (database)", () => {
 
     expect(seen).toEqual(["get_sales_metrics"]);
   });
+
+  test("run_sql_query returns rows and records only the query", async () => {
+    const result = await runTool("run_sql_query", { sql: "select count(*) as n from orders" });
+
+    expect(result.args).toEqual({ sql: "select count(*) as n from orders" });
+    expect(result.data).toMatchObject({ columns: ["n"], rowCount: 1, truncated: false });
+  });
+
+  test("run_sql_query turns a refusal into a tool error the model can read", async () => {
+    await expect(runTool("run_sql_query", { sql: "drop table orders" })).rejects.toThrow(ToolError);
+  });
 });

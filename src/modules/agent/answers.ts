@@ -10,6 +10,7 @@ import type {
   CustomerSummary,
   CustomerValue,
   InactiveCustomers,
+  QueryResult,
   RevenueForecast,
   MonthlyRevenue,
   ProductPerformance,
@@ -122,6 +123,17 @@ function forecast(d: RevenueForecast): string {
   return `Projected revenue:\n${lines.join("\n")}\n\nBased on ${d.historyMonths} months of history. ${accuracy} ${d.note}`;
 }
 
+const PREVIEW_ROWS = 10;
+
+function queryResult(d: QueryResult): string {
+  if (d.rowCount === 0) return "The query returned no rows.";
+  const lines = d.rows
+    .slice(0, PREVIEW_ROWS)
+    .map((row) => `- ${d.columns.map((c) => `${c}: ${String(row[c])}`).join(", ")}`);
+  const more = d.rowCount > PREVIEW_ROWS || d.truncated ? "\nOnly the first rows are shown." : "";
+  return `Query result (${d.rowCount} rows):\n${lines.join("\n")}${more}`;
+}
+
 function chart(d: ChartSpec): string {
   return `Here is the ${d.title.toLowerCase()} chart, built from ${d.data.length} data points.`;
 }
@@ -154,6 +166,8 @@ export function render(result: ToolResult): string {
       return revenueChange(d as RevenueChangeExplanation);
     case "forecast_revenue":
       return forecast(d as RevenueForecast);
+    case "run_sql_query":
+      return queryResult(d as QueryResult);
     case "generate_chart":
       return chart(d as ChartSpec);
     default:

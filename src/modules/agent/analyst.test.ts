@@ -41,6 +41,33 @@ describeWithDb("analyst with a scripted LLM", () => {
     expect(model.doGenerateCalls[1].prompt.at(-1)?.role).toBe("tool");
   });
 
+  test("answers a custom question through governed SQL and keeps the query visible", async () => {
+    const query = "select count(*) as customers from customers";
+    const { runner } = runnerFor([
+      { toolCalls: [{ name: "run_sql_query", args: { sql: query } }] },
+      { text: `There are ${golden.customer_summary.total_customers} customers.` },
+    ]);
+
+    const response = await ask("How many customers are in each city bucket?", { runner });
+
+    expect(response).toMatchObject({ mode: "llm", supported: true });
+    expect(response.toolsUsed).toEqual([{ name: "run_sql_query", args: { sql: query } }]);
+    expect(response.answer).toContain(String(golden.customer_summary.total_customers));
+  });
+
+  test("tells the model why a query was refused and never shows its data", async () => {
+    const { model, runner } = runnerFor([
+      { toolCalls: [{ name: "run_sql_query", args: { sql: 'select email from "user"' } }] },
+      { text: "I could not run that query, so I have no figures for it." },
+    ]);
+
+    const response = await ask("List every login email in the system", { runner });
+
+    const toolTurn = JSON.stringify(model.doGenerateCalls[1].prompt.at(-1));
+    expect(toolTurn).toContain('Table \\"user\\" is not available');
+    expect(response.toolsUsed).toEqual([]);
+  });
+
   test("replaces an answer containing a number that is not in the data", async () => {
     const { runner } = runnerFor([
       { toolCalls: [{ name: "get_sales_metrics", args: {} }] },

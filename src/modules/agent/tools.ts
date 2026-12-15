@@ -16,9 +16,12 @@ import {
   explainRevenueChange,
   forecastRevenue,
   MAX_HORIZON_MONTHS,
+  MAX_SQL_LENGTH,
   inactiveCustomers,
   lowPerformingProducts,
   monthlyRevenue,
+  runGovernedQuery,
+  SCHEMA_DOC,
   revenueByCategory,
   salesSummary,
   topCustomers,
@@ -171,6 +174,14 @@ export const TOOLS: readonly RegisteredTool[] = [
     "Project revenue for the next 1 to 6 months with a 95% range and a measured accuracy note. Use for questions about the future, forecasts, outlook or projections.",
     z.object({ months: z.number().int().min(1).max(MAX_HORIZON_MONTHS).default(3) }),
     (a) => forecastRevenue(a.months),
+  ),
+  defineTool(
+    "run_sql_query",
+    `Run one read-only SQL SELECT for a question no other tool answers (custom groupings, filters, joins). Prefer the other tools whenever one fits. At most 100 rows are returned. ${SCHEMA_DOC}`,
+    z.object({
+      sql: z.string().min(1).max(MAX_SQL_LENGTH).describe("a single PostgreSQL SELECT statement, no semicolons"),
+    }),
+    (a) => runGovernedQuery(a.sql),
   ),
   defineTool(
     "generate_chart",
