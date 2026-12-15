@@ -10,6 +10,7 @@ import type {
   CustomerSummary,
   CustomerValue,
   InactiveCustomers,
+  RevenueForecast,
   MonthlyRevenue,
   ProductPerformance,
   RevenueChangeExplanation,
@@ -112,6 +113,15 @@ function revenueChange(d: RevenueChangeExplanation): string {
   return [head, ...drivers, "", customers].join("\n");
 }
 
+function forecast(d: RevenueForecast): string {
+  const lines = d.forecast.map((f) => `- ${f.month}: ${money(f.value)} (95% range ${money(f.low)} to ${money(f.high)})`);
+  const accuracy =
+    d.backtestErrorPct === null
+      ? "There was too little history to test its accuracy."
+      : `Forecasting the last 3 known months blind missed by ${d.backtestErrorPct}% on average.`;
+  return `Projected revenue:\n${lines.join("\n")}\n\nBased on ${d.historyMonths} months of history. ${accuracy} ${d.note}`;
+}
+
 function chart(d: ChartSpec): string {
   return `Here is the ${d.title.toLowerCase()} chart, built from ${d.data.length} data points.`;
 }
@@ -142,6 +152,8 @@ export function render(result: ToolResult): string {
       return topCustomersText(d as CustomerValue[]);
     case "explain_revenue_change":
       return revenueChange(d as RevenueChangeExplanation);
+    case "forecast_revenue":
+      return forecast(d as RevenueForecast);
     case "generate_chart":
       return chart(d as ChartSpec);
     default:

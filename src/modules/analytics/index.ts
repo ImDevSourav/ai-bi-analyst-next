@@ -8,3 +8,5 @@ export * from "./charts";
 export * from "./dashboard";
 export * from "./insights";
 export * from "./range";
+export * from "./forecast";
+export * from "./waterfall";

@@ -14,6 +14,7 @@ const CASES: [string, Record<string, unknown>, RegExp][] = [
   ["get_inactive_customers", { limit: 2 }, /customers have not purchased in the last 90 days/],
   ["get_top_customers", { limit: 2 }, /^Top customers by lifetime revenue:/],
   ["explain_revenue_change", {}, /^Revenue (declined|increased|was flat) in \d{4}-\d{2}/],
+  ["forecast_revenue", { months: 2 }, /^Projected revenue:\n- \d{4}-\d{2}: [\d,]+\.\d{2} \(95% range .* to .*\)\n- /],
   ["generate_chart", { metric: "top_products" }, /chart, built from 5 data points\.$/],
 ];
 

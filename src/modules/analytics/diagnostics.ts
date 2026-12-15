@@ -84,6 +84,12 @@ export function previousMonth(month: string): string {
   return mon === 1 ? `${year - 1}-12` : `${year}-${pad(mon - 1)}`;
 }
 
+export function addMonths(month: string, count: number): string {
+  const [year, mon] = month.split("-").map(Number);
+  const index = year * 12 + (mon - 1) + count;
+  return `${Math.floor(index / 12)}-${pad((index % 12) + 1)}`;
+}
+
 export async function latestCompleteMonth(db: Database = getDb()): Promise<string> {
   const last = await queryScalar<string>(db, sql`SELECT max(order_date)::text FROM orders`);
   if (!last) throw new AnalyticsInputError("no orders in the database");
@@ -91,7 +97,7 @@ export async function latestCompleteMonth(db: Database = getDb()): Promise<strin
   return last === monthBounds(month).end ? month : previousMonth(month);
 }
 
-async function revenueBy(
+export async function revenueBy(
   dimension: DimensionId,
   month: string,
   db: Database,

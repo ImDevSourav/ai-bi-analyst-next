@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ChartView } from "@/components/charts/chart-view";
+import { ForecastChart } from "@/components/charts/forecast-chart";
+import { WaterfallChart } from "@/components/charts/waterfall-chart";
 import { DateFilter } from "@/components/dashboard/date-filter";
 import { InsightsList } from "@/components/dashboard/insights-list";
 import { KpiStrip } from "@/components/dashboard/kpi-strip";
@@ -44,6 +46,13 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
         <ChartView spec={data.monthlyChart} />
         <ChartView spec={data.categoryChart} />
       </div>
+
+      {(data.waterfall || data.forecast) && (
+        <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">
+          {data.waterfall && <WaterfallChart waterfall={data.waterfall} />}
+          {data.forecast && <ForecastChart forecast={data.forecast} />}
+        </div>
+      )}
 
       <div className="grid gap-x-12 gap-y-10 xl:grid-cols-[3fr_2fr]">
         <TopProductsTable products={data.topProducts} />

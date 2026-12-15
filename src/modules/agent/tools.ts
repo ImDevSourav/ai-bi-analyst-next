@@ -14,6 +14,8 @@ import {
   buildChart,
   customerSummary,
   explainRevenueChange,
+  forecastRevenue,
+  MAX_HORIZON_MONTHS,
   inactiveCustomers,
   lowPerformingProducts,
   monthlyRevenue,
@@ -163,6 +165,12 @@ export const TOOLS: readonly RegisteredTool[] = [
         .describe("month to explain, YYYY-MM. Leave empty for the latest complete month"),
     }),
     (a) => explainRevenueChange(a.month),
+  ),
+  defineTool(
+    "forecast_revenue",
+    "Project revenue for the next 1 to 6 months with a 95% range and a measured accuracy note. Use for questions about the future, forecasts, outlook or projections.",
+    z.object({ months: z.number().int().min(1).max(MAX_HORIZON_MONTHS).default(3) }),
+    (a) => forecastRevenue(a.months),
   ),
   defineTool(
     "generate_chart",

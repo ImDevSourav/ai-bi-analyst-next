@@ -74,6 +74,11 @@ export function route(question: string): PlannedCall[] {
     });
   }
 
+  if (/\b(forecast|forecasts|predict|prediction|projection|project|projected|outlook)\b|next (month|quarter)|going forward/.test(q)) {
+    const months = /(?:next|coming)\s+(\d+)\s+months?/.exec(q);
+    return call("forecast_revenue", months ? { months: Math.min(Number(months[1]), 6) } : {});
+  }
+
   const asksAboutChange = /\b(why|decline|declined|drop|dropped|fall|fell|decrease|decreased|down|change|changed)\b/.test(q);
   if (asksAboutChange && /revenue|sales/.test(q)) {
     const month = monthFrom(q);

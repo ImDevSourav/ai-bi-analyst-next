@@ -57,3 +57,14 @@ describe("BLOCKED", () => {
     "what was the latest order update",
   ])("does not refuse the analysis question %s", (q) => expect(BLOCKED.test(q)).toBe(false));
 });
+
+describe("route (forecasts)", () => {
+  test.each([
+    ["Forecast revenue for next month", {}],
+    ["What is the revenue outlook?", {}],
+    ["predict sales for the next 5 months", { months: 5 }],
+    ["project revenue for the next 12 months", { months: 6 }],
+  ])("%s", (question, args) => {
+    expect(route(question)).toEqual([{ name: "forecast_revenue", args }]);
+  });
+});

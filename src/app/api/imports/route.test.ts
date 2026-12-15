@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { MESSY_FILES, MESSY_MAPPING } from "../../../test/import-fixtures";
-import { OTHER_WORKSPACE_ID } from "../../../test/workspaces";
+import { IMPORT_API_WORKSPACE_ID } from "../../../test/workspaces";
 import { replaceWorkspaceData } from "@/modules/ingestion/seed";
 import { closeDb } from "@/server/db/client";
 import { GET as status } from "./[id]/route";
@@ -49,7 +49,7 @@ beforeEach(() => {
   state.after = [];
 });
 afterAll(async () => {
-  await replaceWorkspaceData(OTHER_WORKSPACE_ID, EMPTY);
+  await replaceWorkspaceData(IMPORT_API_WORKSPACE_ID, EMPTY);
   await closeDb();
 });
 

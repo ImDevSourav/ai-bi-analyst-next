@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { seedFromDirectory } from "../modules/ingestion/seed";
 import { closeDb, getRawDb } from "../server/db/client";
 import { organization } from "../server/db/schema";
-import { OTHER_WORKSPACE_ID, TEST_WORKSPACE_ID } from "./workspaces";
+import { IMPORT_API_WORKSPACE_ID, IMPORT_JOB_WORKSPACE_ID, OTHER_WORKSPACE_ID, TEST_WORKSPACE_ID } from "./workspaces";
 
 async function ensureWorkspace(id: string, slug: string): Promise<void> {
   const db = getRawDb();
@@ -16,6 +16,8 @@ export default async function setup(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   await ensureWorkspace(TEST_WORKSPACE_ID, "test-workspace");
   await ensureWorkspace(OTHER_WORKSPACE_ID, "other-workspace");
+  await ensureWorkspace(IMPORT_JOB_WORKSPACE_ID, "import-job-workspace");
+  await ensureWorkspace(IMPORT_API_WORKSPACE_ID, "import-api-workspace");
   await seedFromDirectory(TEST_WORKSPACE_ID);
   await closeDb();
 }

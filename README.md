@@ -88,6 +88,12 @@ Run `pnpm db:migrate` and `pnpm db:seed` against the production database once (w
 
 Configure with `LLM_PROVIDER` (`gemini` | `groq` | `anthropic`), `LLM_API_KEY`, and optionally `LLM_MODEL`, `LLM_FALLBACK_MODELS` (comma separated) and `LLM_TIMEOUT_MS`. Without a key the app runs fully in rule-based mode.
 
+## Forecast and revenue bridge
+
+- **Revenue bridge** (waterfall): last month to this month, with the five categories that moved it most and an "Other categories" remainder, so the steps add up exactly.
+- **Forecast**: Holt linear trend on complete months, with a 95% range. Every forecast reports how far the same method missed when it predicted the last 3 known months blind, and says plainly that it knows nothing about promotions or seasons. Needs at least 6 months of history.
+- Both are on the dashboard and available to the analyst (`forecast_revenue` tool; "forecast revenue for the next 3 months").
+
 ## Roadmap
 
 | Phase | Scope |
@@ -97,7 +103,7 @@ Configure with `LLM_PROVIDER` (`gemini` | `groq` | `anthropic`), `LLM_API_KEY`, 
 | 2 ✅ | Streaming agent: typed tools, number guard, fallback, memory |
 | 3 ✅ | **Product v1**: dashboard, streaming chat, inline charts, provenance panel, insights, production Docker image and deploy notes |
 | 4 ✅ | **SaaS platform** ✅ accounts, workspaces, roles, row-level security, audit log, API keys, rate limits, plus CSV/Excel upload with column mapping, background import and a data-quality report: auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
-| 5 | **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
+| 5 | 🚧 (revenue bridge and forecasting done) **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
 | 6 | **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
 
 Seed data lives in `data/seed/` (copied from the original Python project).

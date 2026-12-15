@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from "vitest";
 
 import { MESSY_FILES, MESSY_MAPPING } from "../../test/import-fixtures";
-import { OTHER_WORKSPACE_ID, TEST_WORKSPACE_ID } from "../../test/workspaces";
+import { IMPORT_JOB_WORKSPACE_ID, TEST_WORKSPACE_ID } from "../../test/workspaces";
 import { salesSummary } from "@/modules/analytics";
 import { closeDb, runWithWorkspace } from "@/server/db/client";
 import { runImportJob } from "./import-job";
@@ -30,15 +30,15 @@ const swappedOrderColumns = (): ImportMapping => ({
 });
 
 async function runImport(mapping: ImportMapping, files: Record<string, string> = MESSY_FILES) {
-  const jobId = await createJob(OTHER_WORKSPACE_ID, null, await stage(files));
-  await queueJob(OTHER_WORKSPACE_ID, jobId, mapping);
-  await runImportJob(OTHER_WORKSPACE_ID, jobId, ACTOR);
-  return { jobId, job: await getJob(OTHER_WORKSPACE_ID, jobId) };
+  const jobId = await createJob(IMPORT_JOB_WORKSPACE_ID, null, await stage(files));
+  await queueJob(IMPORT_JOB_WORKSPACE_ID, jobId, mapping);
+  await runImportJob(IMPORT_JOB_WORKSPACE_ID, jobId, ACTOR);
+  return { jobId, job: await getJob(IMPORT_JOB_WORKSPACE_ID, jobId) };
 }
 
 describe.skipIf(!process.env.DATABASE_URL)("import job", () => {
   afterAll(async () => {
-    await replaceWorkspaceData(OTHER_WORKSPACE_ID, EMPTY);
+    await replaceWorkspaceData(IMPORT_JOB_WORKSPACE_ID, EMPTY);
     await closeDb();
   });
 
@@ -59,7 +59,7 @@ describe.skipIf(!process.env.DATABASE_URL)("import job", () => {
       items_missing_unit_price: 1,
       products_missing_price: 1,
     });
-    const summary = await runWithWorkspace(OTHER_WORKSPACE_ID, () => salesSummary());
+    const summary = await runWithWorkspace(IMPORT_JOB_WORKSPACE_ID, () => salesSummary());
     expect(summary).toMatchObject({ orders: 2, unitsSold: 6 });
     expect(await runWithWorkspace(TEST_WORKSPACE_ID, () => salesSummary())).toEqual(before);
   });
@@ -67,7 +67,7 @@ describe.skipIf(!process.env.DATABASE_URL)("import job", () => {
   test("deletes the uploaded files once the job is done", async () => {
     const { jobId } = await runImport(MESSY_MAPPING);
 
-    expect(await stagedHeaders(OTHER_WORKSPACE_ID, jobId)).toBeNull();
+    expect(await stagedHeaders(IMPORT_JOB_WORKSPACE_ID, jobId)).toBeNull();
   });
 
   test("a mapping that points at the wrong columns fails with a message the user can act on", async () => {
@@ -85,21 +85,21 @@ describe.skipIf(!process.env.DATABASE_URL)("import job", () => {
 
     await runImport(wrong);
 
-    expect(await runWithWorkspace(OTHER_WORKSPACE_ID, () => salesSummary())).toMatchObject({ orders: 2 });
+    expect(await runWithWorkspace(IMPORT_JOB_WORKSPACE_ID, () => salesSummary())).toMatchObject({ orders: 2 });
   });
 
   test("only one import can run per workspace, and an upload cannot be started twice", async () => {
-    const first = await createJob(OTHER_WORKSPACE_ID, null, await stage(MESSY_FILES));
-    const second = await createJob(OTHER_WORKSPACE_ID, null, await stage(MESSY_FILES));
-    await queueJob(OTHER_WORKSPACE_ID, first, MESSY_MAPPING);
+    const first = await createJob(IMPORT_JOB_WORKSPACE_ID, null, await stage(MESSY_FILES));
+    const second = await createJob(IMPORT_JOB_WORKSPACE_ID, null, await stage(MESSY_FILES));
+    await queueJob(IMPORT_JOB_WORKSPACE_ID, first, MESSY_MAPPING);
 
-    await expect(queueJob(OTHER_WORKSPACE_ID, second, MESSY_MAPPING)).rejects.toThrow(ImportConflictError);
-    await expect(queueJob(OTHER_WORKSPACE_ID, first, MESSY_MAPPING)).rejects.toThrow(ImportConflictError);
-    await runImportJob(OTHER_WORKSPACE_ID, first, ACTOR);
+    await expect(queueJob(IMPORT_JOB_WORKSPACE_ID, second, MESSY_MAPPING)).rejects.toThrow(ImportConflictError);
+    await expect(queueJob(IMPORT_JOB_WORKSPACE_ID, first, MESSY_MAPPING)).rejects.toThrow(ImportConflictError);
+    await runImportJob(IMPORT_JOB_WORKSPACE_ID, first, ACTOR);
   });
 
   test("another workspace cannot see or start this workspace's upload", async () => {
-    const jobId = await createJob(OTHER_WORKSPACE_ID, null, await stage(MESSY_FILES));
+    const jobId = await createJob(IMPORT_JOB_WORKSPACE_ID, null, await stage(MESSY_FILES));
 
     expect(await getJob(TEST_WORKSPACE_ID, jobId)).toBeNull();
     expect(await stagedHeaders(TEST_WORKSPACE_ID, jobId)).toBeNull();
