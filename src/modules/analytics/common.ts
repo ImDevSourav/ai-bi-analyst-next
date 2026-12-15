@@ -65,3 +65,12 @@ export async function queryScalar<T>(db: Database, query: SQL): Promise<T | null
 }
 
 export const ORDER_DATE = sql.raw("o.order_date");
+
+export async function dataRange(db: Database): Promise<{ start: string; end: string }> {
+  const [row] = await queryRows<{ first: string | null; last: string | null }>(
+    db,
+    sql`SELECT min(order_date)::text AS first, max(order_date)::text AS last FROM orders`,
+  );
+  if (!row?.first || !row.last) throw new Error("no orders in the database; seed data first");
+  return { start: row.first, end: row.last };
+}

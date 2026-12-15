@@ -4,6 +4,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url("DATABASE_URL must be a valid connection URL"),
   LLM_PROVIDER: z.enum(["gemini", "groq", "anthropic"]).default("gemini"),
   LLM_API_KEY: z.string().optional(),
+  LLM_MODEL: z.string().optional(),
+  /** Comma separated, overrides the provider's default fallback models. */
+  LLM_FALLBACK_MODELS: z.string().optional(),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

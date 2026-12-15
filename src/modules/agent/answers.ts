@@ -1,0 +1,151 @@
+/**
+ * Plain templated answers built straight from tool output.
+ *
+ * Used when there is no LLM, when the LLM fails, or when the LLM's summary
+ * mentions a number we can't verify. Boring on purpose, but always correct.
+ */
+import type {
+  CategoryRevenue,
+  ChartSpec,
+  CustomerSummary,
+  CustomerValue,
+  InactiveCustomers,
+  MonthlyRevenue,
+  ProductPerformance,
+  RevenueChangeExplanation,
+  SalesSummary,
+} from "@/modules/analytics";
+
+import type { ToolResult } from "./tools";
+
+export const UNSUPPORTED =
+  "I can only answer questions about this store's sales, customers and products. Try for example: " +
+  '"What were the top 5 products by revenue?", "Show monthly revenue as a chart", ' +
+  '"Which customers have not purchased recently?" or "Why did revenue decline last month?"';
+
+const DRIVERS_SHOWN = 4;
+const moneyFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const countFormat = new Intl.NumberFormat("en-US");
+
+export const money = (x: number): string => moneyFormat.format(x);
+const count = (n: number): string => countFormat.format(n);
+
+function sales(d: SalesSummary): string {
+  const base =
+    `Total revenue is ${money(d.revenue)} from ${count(d.orders)} completed orders, ` +
+    `an average order value of ${money(d.averageOrderValue)}. ${count(d.unitsSold)} units were sold.`;
+  const { cancelled = 0, returned = 0 } = d.ordersByStatus;
+  return cancelled || returned
+    ? `${base} ${cancelled} orders were cancelled and ${returned} returned (not counted).`
+    : base;
+}
+
+function monthly(rows: readonly MonthlyRevenue[]): string {
+  if (rows.length === 0) return "No completed orders in that period.";
+  const lines = rows.map((r) => `- ${r.month}: ${money(r.revenue)} (${r.orders} orders)`);
+  const best = rows.reduce((a, b) => (b.revenue > a.revenue ? b : a));
+  return `Monthly revenue:\n${lines.join("\n")}\n\nBest month was ${best.month} with ${money(best.revenue)}.`;
+}
+
+function categories(rows: readonly CategoryRevenue[]): string {
+  if (rows.length === 0) return "No category sales in that period.";
+  const [top] = rows;
+  const lines = rows.map((r) => `- ${r.category}: ${money(r.revenue)} (${r.sharePct}%)`);
+  return (
+    `${top.category} generated the most revenue: ${money(top.revenue)}, ${top.sharePct}% of the total.\n\n` +
+    lines.join("\n")
+  );
+}
+
+function products(rows: readonly ProductPerformance[], title: string): string {
+  if (rows.length === 0) return "No product sales found.";
+  const lines = rows.map(
+    (r, i) => `${i + 1}. ${r.name} (${r.category}): ${money(r.revenue)} revenue, ${count(r.unitsSold)} units`,
+  );
+  return `${title}:\n${lines.join("\n")}`;
+}
+
+function customerMetrics(d: CustomerSummary): string {
+  return (
+    `There are ${d.totalCustomers} customers. ${d.customersWithPurchases} have purchased, ` +
+    `${d.repeatCustomers} are repeat customers (${d.repeatRatePct}% of buyers) and ` +
+    `${d.oneTimeCustomers} bought once. ${d.neverPurchased} have never purchased. ` +
+    `${d.newCustomersLatestMonth} customers made their first purchase in ${d.latestMonth}. ` +
+    `${d.inactiveCustomers} customers are inactive (no purchase in the last ` +
+    `${d.inactiveDaysThreshold} days, as of ${d.referenceDate}).`
+  );
+}
+
+function inactive(d: InactiveCustomers): string {
+  const header =
+    `${d.inactiveCount} customers have not purchased in the last ${d.daysThreshold} days ` +
+    `(as of ${d.referenceDate}). Most valuable ones first:`;
+  const lines = d.customers.map(
+    (c) =>
+      `- ${c.name} (${c.city}): last order ${c.lastOrderDate ?? "never"}, lifetime revenue ${money(c.lifetimeRevenue)}`,
+  );
+  return [header, ...lines].join("\n");
+}
+
+function topCustomersText(rows: readonly CustomerValue[]): string {
+  const lines = rows.map(
+    (r, i) => `${i + 1}. ${r.name} (${r.city}): ${money(r.lifetimeRevenue)} across ${r.orders} orders`,
+  );
+  return `Top customers by lifetime revenue:\n${lines.join("\n")}`;
+}
+
+function revenueChange(d: RevenueChangeExplanation): string {
+  const head =
+    `Revenue ${d.direction} in ${d.month}: ${money(d.revenue)} vs ${money(d.previousRevenue)} ` +
+    `in ${d.previousMonth} (${d.revenueChangePct}%, ${money(d.revenueChange)}).\n\nWhat drove it (largest first):`;
+  const drivers = d.drivers
+    .slice(0, DRIVERS_SHOWN)
+    .map((x) => `- ${x.factor}: ${money(x.impact)} (${x.detail})`);
+  const { current: c, previous: p } = d.customers;
+  const customers =
+    `Customer activity: ${c.activeCustomers} active customers vs ${p.activeCustomers}, ` +
+    `${c.newCustomers} new vs ${p.newCustomers}. Cancellation/return rate ${c.cancelReturnRatePct}% ` +
+    `vs ${p.cancelReturnRatePct}%.`;
+  return [head, ...drivers, "", customers].join("\n");
+}
+
+function chart(d: ChartSpec): string {
+  return `Here is the ${d.title.toLowerCase()} chart, built from ${d.data.length} data points.`;
+}
+
+export function render(result: ToolResult): string {
+  const d = result.data;
+  switch (result.name) {
+    case "get_sales_metrics":
+      return sales(d as SalesSummary);
+    case "get_monthly_revenue":
+      return monthly(d as MonthlyRevenue[]);
+    case "get_revenue_by_category":
+      return categories(d as CategoryRevenue[]);
+    case "get_top_products": {
+      const rows = d as ProductPerformance[];
+      const by = result.args.by === "units" ? "units sold" : "revenue";
+      return products(rows, `Top ${rows.length} products by ${by}`);
+    }
+    case "get_low_performing_products": {
+      const rows = d as ProductPerformance[];
+      return products(rows, `Lowest ${rows.length} products by revenue`);
+    }
+    case "get_customer_metrics":
+      return customerMetrics(d as CustomerSummary);
+    case "get_inactive_customers":
+      return inactive(d as InactiveCustomers);
+    case "get_top_customers":
+      return topCustomersText(d as CustomerValue[]);
+    case "explain_revenue_change":
+      return revenueChange(d as RevenueChangeExplanation);
+    case "generate_chart":
+      return chart(d as ChartSpec);
+    default:
+      return JSON.stringify(d);
+  }
+}
+
+export function renderAll(results: readonly ToolResult[]): string {
+  return results.length > 0 ? results.map(render).join("\n\n") : UNSUPPORTED;
+}

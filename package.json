@@ -17,6 +17,10 @@
     "db:seed": "node --import tsx --env-file-if-exists=.env.local scripts/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.120",
+    "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/groq": "^4.0.95",
+    "ai": "^7.1.5",
     "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
