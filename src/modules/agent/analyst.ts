@@ -13,8 +13,9 @@
 import { generateText, stepCountIs, type ModelMessage } from "ai";
 
 import { dataRange, hasData, latestCompleteMonth, type ChartSpec } from "@/modules/analytics";
-import { getDb } from "@/server/db/client";
+import { currentWorkspaceId, getDb } from "@/server/db/client";
 import { getEnv } from "@/server/env";
+import { isTracingEnabled, recordAskTrace, type ToolTiming } from "@/server/tracing";
 
 import { NO_DATA_MESSAGE, UNSUPPORTED, renderAll } from "./answers";
 import { ungroundedNumbers } from "./guard";
@@ -179,7 +180,7 @@ function groundingSources(results: readonly ToolResult[], history: readonly Hist
   return [...results.map((r) => r.data), ...history.filter((m) => m.role === "assistant").map((m) => m.content)];
 }
 
-export async function ask(question: string, options: AskOptions = {}): Promise<AnalystResponse> {
+async function answerQuestion(question: string, options: AskOptions): Promise<AnalystResponse> {
   const q = validateQuestion(question);
   const { history = [], onEvent } = options;
 
@@ -234,4 +235,59 @@ export async function ask(question: string, options: AskOptions = {}): Promise<A
     answer = renderAll(results);
   }
   return finish(q, answer, "llm", results, notes, modelId);
+}
+
+/**
+ * Answers a question. When tracing is configured, the answer's tools, timings and outcome are also
+ * sent to Langfuse (see `server/tracing.ts`); otherwise this is exactly `answerQuestion`.
+ */
+export async function ask(question: string, options: AskOptions = {}): Promise<AnalystResponse> {
+  if (!isTracingEnabled()) return answerQuestion(question, options);
+
+  const startMs = Date.now();
+  const pending: { name: string; args: unknown; startMs: number }[] = [];
+  const tools: ToolTiming[] = [];
+  const onEvent = (event: AgentEvent) => {
+    if (event.type === "tool-start") pending.push({ name: event.name, args: event.args, startMs: Date.now() });
+    if (event.type === "tool-result") {
+      const index = pending.findIndex((p) => p.name === event.name);
+      if (index >= 0) tools.push({ ...pending.splice(index, 1)[0], endMs: Date.now(), ok: true });
+    }
+    options.onEvent?.(event);
+  };
+
+  try {
+    const response = await answerQuestion(question, { ...options, onEvent });
+    const endMs = Date.now();
+    const failed = pending.map((p) => ({ ...p, endMs, ok: false }));
+    recordAskTrace({
+      workspaceId: currentWorkspaceId(),
+      question: response.question,
+      answer: response.answer,
+      mode: response.mode,
+      model: response.model,
+      supported: response.supported,
+      notes: response.notes,
+      startMs,
+      endMs,
+      tools: [...tools, ...failed],
+    });
+    return response;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "unknown error";
+    recordAskTrace({
+      workspaceId: currentWorkspaceId(),
+      question,
+      answer: "",
+      mode: "error",
+      model: null,
+      supported: false,
+      notes: [],
+      startMs,
+      endMs: Date.now(),
+      tools,
+      error: message,
+    });
+    throw error;
+  }
 }
