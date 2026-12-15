@@ -6,11 +6,13 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { organization as organizationPlugin } from "better-auth/plugins";
 
+import { sendEmail } from "@/server/alerts/delivery";
 import { getRawDb } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 
 const SLUG_SUFFIX_BYTES = 3;
 const MAX_SLUG_BASE_LENGTH = 30;
+const RESET_TOKEN_EXPIRES_IN_SECONDS = 60 * 60;
 const INVITATION_EXPIRES_IN_SECONDS = 7 * 24 * 60 * 60;
 
 export function workspaceSlug(name: string): string {
@@ -30,7 +32,22 @@ function createAuth() {
 
   const auth = betterAuth({
     database: drizzleAdapter(getRawDb(), { provider: "pg", schema }),
-    emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: RESET_TOKEN_EXPIRES_IN_SECONDS,
+      revokeSessionsOnPasswordReset: true,
+      // Not awaited, so the response time never reveals whether the address has an account.
+      sendResetPassword: async ({ user, url }) => {
+        void sendEmail({
+          to: [user.email],
+          subject: "Reset your password",
+          text: `Someone asked to reset the password for this account. Open this link to choose a new one (valid for 1 hour):\n\n${url}\n\nIf this was not you, ignore this email and your password stays the same.`,
+          html: `<p>Someone asked to reset the password for this account.</p><p><a href="${url}">Choose a new password</a> (valid for 1 hour).</p><p>If this was not you, ignore this email and your password stays the same.</p>`,
+        }).catch((error: unknown) => console.warn("reset email failed:", error instanceof Error ? error.message : error));
+      },
+    },
     advanced: { database: { generateId: "uuid" } },
     databaseHooks: {
       session: {

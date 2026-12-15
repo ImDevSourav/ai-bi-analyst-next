@@ -41,7 +41,7 @@ Optional:
 |---|---|
 | `LLM_PROVIDER` (`gemini`, `groq` or `anthropic`) and `LLM_API_KEY` | real model answers; without them the app answers with built-in rules |
 | `CRON_SECRET` (16+ characters) | turns on the Monday digest job |
-| `RESEND_API_KEY`, `EMAIL_FROM` | email digests (Slack needs neither) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | emails: **password reset** and digests (Slack needs neither). Without them, "Forgot password?" sends nothing. Resend only delivers to other people once you verify a domain; before that it can only send to your own address. |
 | `LANGFUSE_SECRET_KEY`, `LANGFUSE_PROJECT_ID` | tracing |
 
 4. Click **Deploy**. When it finishes, copy the production URL. If it differs from what you put in `BETTER_AUTH_URL`, fix that variable and **Redeploy** (Deployments → ⋯ → Redeploy). Sign-up fails with an origin error if the two do not match exactly.
