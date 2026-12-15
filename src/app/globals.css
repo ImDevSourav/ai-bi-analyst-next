@@ -85,3 +85,19 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Print or save as PDF: drop navigation and controls, use ink on white. */
+@media print {
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}

@@ -202,3 +202,61 @@ export const importFiles = pgTable(
   },
   (t) => [uniqueIndex("import_files_job_entity_idx").on(t.jobId, t.entity)],
 );
+
+/** A saved page of charts. Private to its workspace through row-level security. */
+export const dashboards = pgTable(
+  "dashboards",
+  {
+    workspaceId: workspaceId(),
+    id: uuid("id").defaultRandom().notNull(),
+    name: text("name").notNull(),
+    createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.id] })],
+);
+
+/**
+ * A widget stores a chart *definition* (which metric, how to draw it), never data, so it always
+ * shows current numbers when opened.
+ */
+export const dashboardWidgets = pgTable(
+  "dashboard_widgets",
+  {
+    workspaceId: workspaceId(),
+    id: uuid("id").defaultRandom().notNull(),
+    dashboardId: uuid("dashboard_id").notNull(),
+    metric: text("metric").notNull(),
+    chartType: text("chart_type").notNull(),
+    limit: integer("limit_n").notNull().default(5),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    foreignKey({ columns: [t.workspaceId, t.dashboardId], foreignColumns: [dashboards.workspaceId, dashboards.id] }).onDelete("cascade"),
+    index("idx_widgets_dashboard").on(t.workspaceId, t.dashboardId, t.position),
+  ],
+);
+
+/**
+ * Read-only public links to one dashboard. Like api_keys, the token is shown once and stored as a
+ * SHA-256 hash, and the table is looked up by hash before the workspace is known, so it is not
+ * behind row-level security: every list or revoke filters by workspace explicitly.
+ */
+export const shareLinks = pgTable(
+  "share_links",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    workspaceId: workspaceId(),
+    dashboardId: uuid("dashboard_id").notNull(),
+    createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [
+    foreignKey({ columns: [t.workspaceId, t.dashboardId], foreignColumns: [dashboards.workspaceId, dashboards.id] }).onDelete("cascade"),
+    index("idx_share_links_dashboard").on(t.workspaceId, t.dashboardId),
+  ],
+);

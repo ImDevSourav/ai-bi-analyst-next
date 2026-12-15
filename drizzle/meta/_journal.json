@@ -36,6 +36,20 @@
       "when": 1797339713265,
       "tag": "0004_query_role",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797340016622,
+      "tag": "0005_dashboards",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797340016992,
+      "tag": "0006_dashboards_rls",
+      "breakpoints": true
     }
   ]
 }

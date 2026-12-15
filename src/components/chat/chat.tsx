@@ -9,6 +9,7 @@ import type { ChartSpec } from "@/modules/analytics/charts";
 import type { AnalystUIMessage, StatusPart } from "@/modules/agent/ui-types";
 
 import { ChartView } from "../charts/chart-view";
+import { PinChart, type PinTarget } from "../dashboards/pin-chart";
 import { Provenance } from "./provenance";
 import { VerifiedText } from "./verified-text";
 
@@ -36,7 +37,7 @@ function describeActivity(status: StatusPart | null): string {
   }
 }
 
-function AssistantMessage({ message }: { message: AnalystUIMessage }) {
+function AssistantMessage({ message, pinTargets }: { message: AnalystUIMessage; pinTargets: readonly PinTarget[] | null }) {
   const text = message.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("");
   const chart = message.parts.find((p) => p.type === "data-chart")?.data as ChartSpec | undefined;
   const meta = message.parts.find((p) => p.type === "data-meta")?.data;
@@ -47,6 +48,11 @@ function AssistantMessage({ message }: { message: AnalystUIMessage }) {
       {chart && (
         <div className="max-w-2xl border-y border-rule py-4">
           <ChartView spec={chart} height={260} />
+          {pinTargets && (
+            <div className="mt-4">
+              <PinChart spec={chart} dashboards={pinTargets} />
+            </div>
+          )}
         </div>
       )}
       {meta && <Provenance meta={meta} />}
@@ -54,7 +60,8 @@ function AssistantMessage({ message }: { message: AnalystUIMessage }) {
   );
 }
 
-export function Chat() {
+/** `pinTargets` is null when the user may not edit dashboards, which hides the pin control. */
+export function Chat({ pinTargets = null }: { pinTargets?: readonly PinTarget[] | null }) {
   const [input, setInput] = useState("");
   const [activity, setActivity] = useState<StatusPart | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -120,7 +127,7 @@ export function Chat() {
                     {message.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}
                   </p>
                 ) : (
-                  <AssistantMessage message={message} />
+                  <AssistantMessage message={message} pinTargets={pinTargets} />
                 )}
               </li>
             ))}

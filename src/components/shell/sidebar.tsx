@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, MessagesSquare, Settings } from "lucide-react";
+import { BarChart3, LayoutDashboard, MessagesSquare, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -23,6 +23,7 @@ export type SidebarProps =
 const NAV = [
   { href: "/", label: "Dashboard", icon: BarChart3 },
   { href: "/ask", label: "Ask the analyst", icon: MessagesSquare },
+  { href: "/dashboards", label: "Dashboards", icon: LayoutDashboard },
 ] as const;
 
 export function Sidebar(props: SidebarProps) {

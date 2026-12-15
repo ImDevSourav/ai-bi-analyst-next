@@ -98,6 +98,12 @@ For questions no fixed tool covers, the model can call `run_sql_query`. Model-wr
 
 `src/modules/analytics/sql/*.test.ts` is the red-team suite: 40+ hostile queries against the validator, and a second suite that skips the validator to prove the database layer holds by itself. One honest limit: `SET ROLE` can always return to the session role, so the role layer protects against a flawed allow-list, not against an attacker who can already run arbitrary statements. The single-statement rule in the validator is what prevents that.
 
+## Saved dashboards, sharing and export
+
+- Pin any chart from the analyst to a dashboard (admins and owners). A pinned widget stores a chart *definition* (metric, type, size), never data, so it shows current numbers each time it opens. Dashboards and widgets are behind row-level security.
+- **Share links** give read-only access to one dashboard without signing in. The token is shown once and stored as a SHA-256 hash (same design as API keys), links expire after 30 days and can be revoked, pages are `noindex` with `no-referrer`, and public routes are rate limited per IP. Public views render only inside the link's own workspace.
+- **CSV export** per chart (labels that look like spreadsheet formulas are neutralised). **PDF** is the browser's print dialog with a print stylesheet ("Print or save as PDF"), not a server-rendered file.
+
 ## Forecast and revenue bridge
 
 - **Revenue bridge** (waterfall): last month to this month, with the five categories that moved it most and an "Other categories" remainder, so the steps add up exactly.

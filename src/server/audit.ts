@@ -15,7 +15,12 @@ export type AuditAction =
   | "member.removed"
   | "import.started"
   | "import.completed"
-  | "import.failed";
+  | "import.failed"
+  | "dashboard.created"
+  | "dashboard.deleted"
+  | "dashboard.chart_pinned"
+  | "share_link.created"
+  | "share_link.revoked";
 
 export interface AuditEvent {
   readonly workspaceId: string;
