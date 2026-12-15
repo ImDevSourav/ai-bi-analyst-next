@@ -125,6 +125,8 @@ pnpm test:all   # lint, types, tests and evals, build, browser tests
 
 Then sign up and click **Load sample data**. Needs Docker and Node 22 (`.nvmrc`).
 
+Deploying: see [DEPLOY.md](DEPLOY.md) (Vercel + Neon, about 20 minutes).
+
 ## Quality: evals, tests and benchmarks
 
 - **Evals** (`pnpm eval`, run in CI): *grounding* (13 honest and 13 fabricated answers against known tool data: every invented figure must be caught and no honest one flagged), *routing* (29 questions to the right tool, 6 out-of-scope questions to none, write requests blocked) and *prompt injection* (a scripted model that obeys every hostile instruction, including ones hidden in product names, still cannot read credentials, change data, or state an unverified number). `pnpm eval:live` runs the golden questions against your real model when `LLM_API_KEY` is set.
