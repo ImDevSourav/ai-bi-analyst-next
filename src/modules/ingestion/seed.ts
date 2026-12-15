@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { parse } from "csv-parse/sync";
+import { sql } from "drizzle-orm";
 
-import { withWorkspaceTx } from "@/server/db/client";
+import { getRawDb, withWorkspaceTx } from "@/server/db/client";
 import { customers, orderItems, orders, products } from "@/server/db/schema";
 
 import { cleanAll, type CleanTables, type QualityReport, type RawRow, type RawTables } from "./clean";
@@ -34,6 +35,19 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return out;
 }
 
+/**
+ * Fresh rows have no planner statistics, and the joins in every analytics query can take seconds
+ * until autovacuum analyses them. Doing it here keeps the first dashboard after an import fast.
+ * Best effort: it needs the MAINTAIN privilege (PostgreSQL 17+), and a miss only means a slow first view.
+ */
+async function refreshPlannerStatistics(): Promise<void> {
+  try {
+    await getRawDb().execute(sql.raw("ANALYZE customers, products, orders, order_items"));
+  } catch (error) {
+    console.warn("could not refresh planner statistics:", error instanceof Error ? error.message : error);
+  }
+}
+
 /** Replace a workspace's commerce data with `clean`, atomically. Other workspaces are untouched. */
 export async function replaceWorkspaceData(workspaceId: string, clean: CleanTables): Promise<void> {
   await withWorkspaceTx(workspaceId, async (tx) => {
@@ -58,6 +72,7 @@ export async function replaceWorkspaceData(workspaceId: string, clean: CleanTabl
         .values(rows.map((i) => ({ ...i, workspaceId, unitPrice: i.unitPrice.toFixed(2) })));
     }
   });
+  await refreshPlannerStatistics();
 }
 
 /** Clean the CSVs in `directory` and load them into one workspace. */

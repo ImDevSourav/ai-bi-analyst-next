@@ -66,8 +66,8 @@ describe.skipIf(!process.env.DATABASE_URL)("tenant isolation", () => {
       ),
     );
 
-    expect(results.filter((_, i) => i % 2).every((orders) => orders === 1)).toBe(true);
-    expect(results.filter((_, i) => !(i % 2)).every((orders) => orders > 1000)).toBe(true);
+    expect(results.filter((_, i) => i % 2)).toEqual(Array(10).fill(1));
+    expect(results.filter((_, i) => !(i % 2)).map((n) => n > 1000)).toEqual(Array(10).fill(true));
   });
 
   test("a workspace cannot write rows that belong to another", async () => {

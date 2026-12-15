@@ -116,6 +116,22 @@ For questions no fixed tool covers, the model can call `run_sql_query`. Model-wr
 - **Forecast**: Holt linear trend on complete months, with a 95% range. Every forecast reports how far the same method missed when it predicted the last 3 known months blind, and says plainly that it knows nothing about promotions or seasons. Needs at least 6 months of history.
 - Both are on the dashboard and available to the analyst (`forecast_revenue` tool; "forecast revenue for the next 3 months").
 
+## Quality: evals, tests and benchmarks
+
+- **Evals** (`pnpm eval`, run in CI): *grounding* (13 honest and 13 fabricated answers against known tool data: every invented figure must be caught and no honest one flagged), *routing* (29 questions to the right tool, 6 out-of-scope questions to none, write requests blocked) and *prompt injection* (a scripted model that obeys every hostile instruction, including ones hidden in product names, still cannot read credentials, change data, or state an unverified number). `pnpm eval:live` runs the golden questions against your real model when `LLM_API_KEY` is set.
+  The grounding eval found two real gaps in the number guard, now fixed: near-miss figures within 5% were accepted, and invented small percentages were exempt as "small counts". Figures must now match to the precision they are written with.
+- **End-to-end** (`pnpm e2e`, separate CI job): sign up, load data, ask, pin a chart, download CSV, share a link and revoke it, with a second workspace checked for isolation. Locally: `pnpm build`, then `E2E_BROWSER_CHANNEL=chrome pnpm e2e` (uses installed Chrome; CI installs Chromium).
+- **Benchmark** (`pnpm bench -- --orders=100000`): loads synthetic data and times every analyst tool and the dashboard through the row-level-security path. It found two real operational issues, both fixed: fresh bulk loads need `ANALYZE` (the app now runs it, migration `0008` grants `MAINTAIN`), and Docker's default 64 MB shared memory breaks parallel queries (compose sets `shm_size`). On a laptop with the sample store (5,500 orders) every tool answers in 5–25 ms and the dashboard in about 50 ms; at 200,000 orders tools take roughly 150–650 ms and the full dashboard a few seconds, which is where composite indexes or pre-aggregation would come next.
+- **Tracing**: set `LANGFUSE_SECRET_KEY` and `LANGFUSE_PROJECT_ID` (optionally `LANGFUSE_BASE_URL`, `LANGFUSE_CAPTURE_CONTENT=false`) to send each answer, tool call and model call to Langfuse over OpenTelemetry. The workspace is hashed and tool results are never sent.
+
+## MCP server and API
+
+- `POST /api/mcp` is a stateless MCP endpoint (streamable HTTP). Authenticate with a workspace API key; it exposes the same read-only tools, including governed SQL, and every call is audited and rate limited.
+  ```json
+  { "mcpServers": { "ai-bi-analyst": { "url": "https://YOUR-HOST/api/mcp", "headers": { "Authorization": "Bearer YOUR_API_KEY" } } } }
+  ```
+- `/docs` is the API reference and `/api/openapi.json` the OpenAPI 3.1 spec, generated from the same schemas that contract tests check real responses against.
+
 ## Roadmap
 
 | Phase | Scope |
@@ -126,6 +142,6 @@ For questions no fixed tool covers, the model can call `run_sql_query`. Model-wr
 | 3 ✅ | **Product v1**: dashboard, streaming chat, inline charts, provenance panel, insights, production Docker image and deploy notes |
 | 4 ✅ | **SaaS platform** ✅ accounts, workspaces, roles, row-level security, audit log, API keys, rate limits, plus CSV/Excel upload with column mapping, background import and a data-quality report: auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
 | 5 | ✅ **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
-| 6 | **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
+| 6 | ✅ **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
 
 Seed data lives in `data/seed/` (copied from the original Python project).

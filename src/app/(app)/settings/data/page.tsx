@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { loadSampleDataAction } from "@/app/(app)/actions";
+import { LoadSampleButton } from "@/components/dashboard/load-sample-button";
 import { ImportWizard } from "@/components/import/import-wizard";
 import { listJobs } from "@/modules/ingestion/import-store";
 import { requirePageContext } from "@/server/auth/context";
@@ -45,9 +45,7 @@ async function DataContent() {
       <section aria-labelledby="sample-heading" className="flex flex-col items-start gap-2">
         <h2 id="sample-heading" className="text-xl font-semibold">Sample data</h2>
         <p className="max-w-xl text-muted">Replace this workspace&apos;s data with the bundled sample store.</p>
-        <form action={loadSampleDataAction}>
-          <button type="submit" className="rounded border border-rule px-3.5 py-1.5 text-sm font-semibold">Load sample data</button>
-        </form>
+        <LoadSampleButton variant="secondary" />
       </section>
     </div>
   );

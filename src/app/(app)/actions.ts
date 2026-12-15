@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { seedFromDirectory } from "@/modules/ingestion/seed";
 import { recordAudit } from "@/server/audit";
@@ -18,5 +17,4 @@ export async function loadSampleDataAction(): Promise<void> {
     metadata: { rows: report.rowsOut },
   });
   revalidatePath("/", "layout");
-  redirect("/?loaded=sample"); // a new URL, so the browser never shows the cached empty page
 }

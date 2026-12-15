@@ -8,11 +8,12 @@ import { GET as status } from "./[id]/route";
 import { POST as start } from "./[id]/start/route";
 import { GET as list, POST as upload } from "./route";
 
+// Must equal IMPORT_API_WORKSPACE_ID (vi.mock factories are hoisted above imports, so it is repeated here).
 const state = vi.hoisted(() => ({ role: "admin" as "admin" | "member", after: [] as Promise<unknown>[] }));
 
 vi.mock("@/server/auth/api-guard", () => ({
   guardRequest: async () => ({
-    context: { actor: { type: "api-key", keyId: "test-key" }, workspaceId: "00000000-0000-4000-8000-000000000002", role: state.role },
+    context: { actor: { type: "api-key", keyId: "test-key" }, workspaceId: "00000000-0000-4000-8000-000000000004", role: state.role },
   }),
 }));
 // `after` only works inside a real request; run the callback and let the test wait for it.
