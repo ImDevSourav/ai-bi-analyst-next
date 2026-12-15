@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ChartView } from "@/components/charts/chart-view";
+import { ChartCard } from "@/components/charts/chart-card";
 import { ForecastChart } from "@/components/charts/forecast-chart";
+import { Card } from "@/components/ui/card";
 import { WaterfallChart } from "@/components/charts/waterfall-chart";
 import { DateFilter } from "@/components/dashboard/date-filter";
 import { InsightsList } from "@/components/dashboard/insights-list";
@@ -30,7 +31,7 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
   if (!data) return <EmptyWorkspace canImport={can(context.role, "data:import")} />;
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8">
       {data.change ? (
         <RevenueStory change={data.change} />
       ) : (
@@ -42,19 +43,19 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
         <KpiStrip data={data} />
       </div>
 
-      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">
-        <ChartView spec={data.monthlyChart} />
-        <ChartView spec={data.categoryChart} />
+      <div className="grid gap-6 xl:grid-cols-2">
+        <ChartCard spec={data.monthlyChart} types={["line", "bar"]} />
+        <ChartCard spec={data.categoryChart} types={["bar", "pie"]} />
       </div>
 
       {(data.waterfall || data.forecast) && (
-        <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">
-          {data.waterfall && <WaterfallChart waterfall={data.waterfall} />}
-          {data.forecast && <ForecastChart forecast={data.forecast} />}
+        <div className="grid gap-6 xl:grid-cols-2">
+          {data.waterfall && <Card><WaterfallChart waterfall={data.waterfall} /></Card>}
+          {data.forecast && <Card><ForecastChart forecast={data.forecast} /></Card>}
         </div>
       )}
 
-      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-[3fr_2fr]">
+      <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
         <TopProductsTable products={data.topProducts} />
         <InsightsList insights={data.insights} />
       </div>

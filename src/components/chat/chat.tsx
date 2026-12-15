@@ -61,8 +61,8 @@ function AssistantMessage({ message, pinTargets }: { message: AnalystUIMessage; 
 }
 
 /** `pinTargets` is null when the user may not edit dashboards, which hides the pin control. */
-export function Chat({ pinTargets = null }: { pinTargets?: readonly PinTarget[] | null }) {
-  const [input, setInput] = useState("");
+export function Chat({ pinTargets = null, initialQuestion = "" }: { pinTargets?: readonly PinTarget[] | null; initialQuestion?: string }) {
+  const [input, setInput] = useState(initialQuestion);
   const [activity, setActivity] = useState<StatusPart | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 

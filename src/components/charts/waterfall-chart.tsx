@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { formatCompact, formatMoney, formatMonthShort } from "@/lib/format";
@@ -37,6 +38,7 @@ function BarTooltip({ active, payload }: { active?: boolean; payload?: { payload
 /** Revenue bridge: last month, the categories that moved it, this month. */
 export function WaterfallChart({ waterfall, height = 280 }: { waterfall: RevenueWaterfall; height?: number }) {
   const bars = toWaterfallBars(waterfall.steps);
+  const [hovered, setHovered] = useState<number | null>(null);
   return (
     <figure aria-label="Revenue bridge" className="m-0">
       <figcaption className="mb-3 text-sm font-semibold">What changed between {formatMonthShort(waterfall.previousMonth)} and {formatMonthShort(waterfall.month)}</figcaption>
@@ -48,9 +50,9 @@ export function WaterfallChart({ waterfall, height = 280 }: { waterfall: Revenue
             <YAxis {...AXIS} width={56} tickFormatter={(v: number) => formatCompact(v).replace(/\.00$/, "")} />
             <Tooltip content={<BarTooltip />} cursor={{ fill: "var(--accent-soft)", opacity: 0.4 }} />
             <Bar dataKey="base" stackId="bridge" fill="transparent" isAnimationActive={false} />
-            <Bar dataKey="size" stackId="bridge" maxBarSize={40} radius={[3, 3, 0, 0]}>
-              {bars.map((bar) => (
-                <Cell key={bar.label} fill={TONES[bar.tone]} />
+            <Bar dataKey="size" stackId="bridge" maxBarSize={40} radius={[6, 6, 0, 0]} animationDuration={600} onMouseEnter={(_, i) => setHovered(i)} onMouseLeave={() => setHovered(null)}>
+              {bars.map((bar, i) => (
+                <Cell key={bar.label} fill={TONES[bar.tone]} fillOpacity={hovered === null || hovered === i ? 1 : 0.35} style={{ transition: "fill-opacity 150ms" }} />
               ))}
             </Bar>
           </BarChart>

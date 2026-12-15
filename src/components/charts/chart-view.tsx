@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -49,6 +50,7 @@ function ChartTooltip({ spec, active, payload, label }: {
 }
 
 function Cartesian({ spec }: { spec: ChartSpec }) {
+  const [hovered, setHovered] = useState<number | null>(null);
   const horizontal = HORIZONTAL_METRICS.has(spec.metric);
   const money = isMoney(spec);
   const tickFormat = (v: number) => (money ? formatCompact(v).replace(/\.00$/, "") : formatCount(v));
@@ -56,13 +58,19 @@ function Cartesian({ spec }: { spec: ChartSpec }) {
 
   if (spec.chartType === "line") {
     return (
-      <LineChart data={spec.points} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+      <AreaChart data={spec.points} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+        <defs>
+          <linearGradient id={`fill-${spec.metric}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--series-1)" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="var(--series-1)" stopOpacity={0} />
+          </linearGradient>
+        </defs>
         <CartesianGrid stroke="var(--rule)" vertical={false} />
         <XAxis dataKey="label" {...AXIS} tickFormatter={(l: string) => (isMonthly(spec) ? formatMonthShort(l) : l)} minTickGap={24} />
         <YAxis {...AXIS} width={56} tickFormatter={tickFormat} />
-        <Tooltip content={<ChartTooltip spec={spec} />} />
-        <Line type="monotone" dataKey="value" stroke="var(--series-1)" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
-      </LineChart>
+        <Tooltip content={<ChartTooltip spec={spec} />} cursor={{ stroke: "var(--accent)", strokeDasharray: "4 4" }} />
+        <Area type="monotone" dataKey="value" stroke="var(--series-1)" strokeWidth={2.5} fill={`url(#fill-${spec.metric})`} dot={{ r: 3 }} activeDot={{ r: 6, strokeWidth: 2, stroke: "var(--surface)" }} animationDuration={600} />
+      </AreaChart>
     );
   }
 
@@ -81,18 +89,30 @@ function Cartesian({ spec }: { spec: ChartSpec }) {
         </>
       )}
       {tooltip}
-      <Bar dataKey="value" fill="var(--series-1)" radius={horizontal ? [0, 3, 3, 0] : [3, 3, 0, 0]} maxBarSize={28} />
+      <Bar
+        dataKey="value"
+        radius={horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0]}
+        maxBarSize={32}
+        animationDuration={600}
+        onMouseEnter={(_, index) => setHovered(index)}
+        onMouseLeave={() => setHovered(null)}
+      >
+        {spec.points.map((p, index) => (
+          <Cell key={p.label} fill="var(--series-1)" fillOpacity={hovered === null || hovered === index ? 1 : 0.35} style={{ transition: "fill-opacity 150ms" }} />
+        ))}
+      </Bar>
     </BarChart>
   );
 }
 
 function Donut({ spec }: { spec: ChartSpec }) {
+  const [hovered, setHovered] = useState<number | null>(null);
   return (
     <PieChart>
       <Tooltip content={<ChartTooltip spec={spec} />} />
-      <Pie data={spec.points} dataKey="value" nameKey="label" innerRadius="55%" outerRadius="85%" paddingAngle={2} stroke="var(--surface)">
+      <Pie data={spec.points} dataKey="value" nameKey="label" innerRadius="55%" outerRadius="85%" paddingAngle={2} stroke="var(--surface)" animationDuration={600} onMouseEnter={(_, i) => setHovered(i)} onMouseLeave={() => setHovered(null)}>
         {spec.points.map((p, i) => (
-          <Cell key={p.label} fill={SERIES[i % SERIES.length]} />
+          <Cell key={p.label} fill={SERIES[i % SERIES.length]} fillOpacity={hovered === null || hovered === i ? 1 : 0.35} style={{ transition: "fill-opacity 150ms" }} />
         ))}
       </Pie>
     </PieChart>
