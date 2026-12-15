@@ -116,6 +116,15 @@ For questions no fixed tool covers, the model can call `run_sql_query`. Model-wr
 - **Forecast**: Holt linear trend on complete months, with a 95% range. Every forecast reports how far the same method missed when it predicted the last 3 known months blind, and says plainly that it knows nothing about promotions or seasons. Needs at least 6 months of history.
 - Both are on the dashboard and available to the analyst (`forecast_revenue` tool; "forecast revenue for the next 3 months").
 
+## Quick start
+
+```bash
+pnpm demo       # starts Postgres, migrates, runs the app at http://localhost:3100
+pnpm test:all   # lint, types, tests and evals, build, browser tests
+```
+
+Then sign up and click **Load sample data**. Needs Docker and Node 22 (`.nvmrc`).
+
 ## Quality: evals, tests and benchmarks
 
 - **Evals** (`pnpm eval`, run in CI): *grounding* (13 honest and 13 fabricated answers against known tool data: every invented figure must be caught and no honest one flagged), *routing* (29 questions to the right tool, 6 out-of-scope questions to none, write requests blocked) and *prompt injection* (a scripted model that obeys every hostile instruction, including ones hidden in product names, still cannot read credentials, change data, or state an unverified number). `pnpm eval:live` runs the golden questions against your real model when `LLM_API_KEY` is set.
