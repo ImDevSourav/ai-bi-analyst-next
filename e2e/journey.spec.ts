@@ -33,7 +33,7 @@ test("a new user signs up, loads data, asks a question, pins a chart and shares 
   await expect(page.getByText(/Revenue outlook/)).toBeVisible();
 
   // Ask for a chart; the answer cites tools and the chart can be pinned.
-  await page.getByRole("link", { name: "Ask the analyst" }).click();
+  await page.getByRole("link", { name: "Ask the analyst", exact: true }).click();
   await page.getByRole("button", { name: "Show monthly revenue as a chart" }).click();
   await expect(page.getByText(/monthly revenue chart/i)).toBeVisible({ timeout: 20_000 });
   await page.getByText("How I got this").click();
