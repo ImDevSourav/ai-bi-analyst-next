@@ -8,6 +8,11 @@ const envSchema = z.object({
   /** Comma separated, overrides the provider's default fallback models. */
   LLM_FALLBACK_MODELS: z.string().optional(),
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+  /** Email digests are sent through Resend; without a key they are skipped and Slack still works. */
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(3).optional(),
+  /** Bearer token the scheduler presents to /api/cron/digest. Unset disables the endpoint. */
+  CRON_SECRET: z.string().min(16, "CRON_SECRET must be at least 16 characters").optional(),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

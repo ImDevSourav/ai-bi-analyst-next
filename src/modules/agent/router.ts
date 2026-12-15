@@ -17,6 +17,8 @@ const MONTH_NAMES = [
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 50;
 const MAX_CHART_LIMIT = 20;
+const MIN_ANOMALY_DAYS = 7;
+const MAX_ANOMALY_DAYS = 90;
 
 const WRITE_VERBS = "delete|drop|truncate|update|insert|alter|remove";
 const DATA_NOUNS = "rows?|records?|orders?|customers?|products?|tables?|data|database|items?|prices?|entries|everything|all";
@@ -72,6 +74,11 @@ export function route(question: string): PlannedCall[] {
       limit: limitFrom(q, MAX_CHART_LIMIT),
       ...(chartType ? { chart_type: chartType } : {}),
     });
+  }
+
+  if (/\b(anomal\w*|unusual|abnormal|outliers?|spikes?|unexpected)\b/.test(q)) {
+    const days = /(?:last|past)\s+(\d+)\s+days?/.exec(q);
+    return call("find_anomalies", days ? { days: Math.min(Math.max(Number(days[1]), MIN_ANOMALY_DAYS), MAX_ANOMALY_DAYS) } : {});
   }
 
   if (/\b(forecast|forecasts|predict|prediction|projection|project|projected|outlook)\b|next (month|quarter)|going forward/.test(q)) {

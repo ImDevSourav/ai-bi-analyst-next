@@ -1,7 +1,7 @@
 export const ROLES = ["owner", "admin", "member"] as const;
 export type Role = (typeof ROLES)[number];
 
-export type Permission = "data:read" | "data:import" | "keys:manage" | "audit:read" | "members:manage" | "dashboards:manage";
+export type Permission = "data:read" | "data:import" | "keys:manage" | "audit:read" | "members:manage" | "dashboards:manage" | "alerts:manage";
 
 const MEMBER_PERMISSIONS: readonly Permission[] = ["data:read"];
 const ADMIN_PERMISSIONS: readonly Permission[] = [
@@ -11,6 +11,7 @@ const ADMIN_PERMISSIONS: readonly Permission[] = [
   "audit:read",
   "members:manage",
   "dashboards:manage",
+  "alerts:manage",
 ];
 
 const GRANTS: Record<Role, readonly Permission[]> = {

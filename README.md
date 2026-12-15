@@ -104,6 +104,12 @@ For questions no fixed tool covers, the model can call `run_sql_query`. Model-wr
 - **Share links** give read-only access to one dashboard without signing in. The token is shown once and stored as a SHA-256 hash (same design as API keys), links expire after 30 days and can be revoked, pages are `noindex` with `no-referrer`, and public routes are rate limited per IP. Public views render only inside the link's own workspace.
 - **CSV export** per chart (labels that look like spreadsheet formulas are neutralised). **PDF** is the browser's print dialog with a print stylesheet ("Print or save as PDF"), not a server-rendered file.
 
+## Anomaly alerts and weekly digests
+
+- **Detection** (`src/modules/analytics/anomalies.ts`): each day's revenue is compared with the same weekday over the previous 8 weeks, using the median and median absolute deviation so earlier outliers do not distort the baseline. A quiet Sunday is normal; a quiet Wednesday is flagged. Only past days are used, so results never change when newer data arrives. Also available to the analyst (`find_anomalies`: "any unusual days lately?").
+- **Digest** (Settings → Alerts): last 7 days against the 7 before, top categories and unusual days, sent by email (Resend) and/or Slack. `GET /api/cron/digest` sends to every due workspace; `vercel.json` schedules it for Mondays 08:00 UTC and it needs `CRON_SECRET` (the scheduler sends it as a bearer token; without it the endpoint answers 503). Each workspace gets at most one a week, and one failing channel does not block the other.
+- **Credentials**: the Slack webhook is accepted only for `https://hooks.slack.com/services/…`, redirects are refused, and it is stored encrypted (AES-256-GCM, key derived from `BETTER_AUTH_SECRET`) and never sent back to the browser. Email needs `RESEND_API_KEY` and `EMAIL_FROM`; without them Slack still works and the settings page says so. Test digests are limited to 5 an hour per workspace.
+
 ## Forecast and revenue bridge
 
 - **Revenue bridge** (waterfall): last month to this month, with the five categories that moved it most and an "Other categories" remainder, so the steps add up exactly.
@@ -119,7 +125,7 @@ For questions no fixed tool covers, the model can call `run_sql_query`. Model-wr
 | 2 ✅ | Streaming agent: typed tools, number guard, fallback, memory |
 | 3 ✅ | **Product v1**: dashboard, streaming chat, inline charts, provenance panel, insights, production Docker image and deploy notes |
 | 4 ✅ | **SaaS platform** ✅ accounts, workspaces, roles, row-level security, audit log, API keys, rate limits, plus CSV/Excel upload with column mapping, background import and a data-quality report: auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
-| 5 | 🚧 (bridge, forecasting and governed SQL done) **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
+| 5 | ✅ **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
 | 6 | **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
 
 Seed data lives in `data/seed/` (copied from the original Python project).

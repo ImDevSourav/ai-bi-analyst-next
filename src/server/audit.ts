@@ -5,6 +5,9 @@ import { sql } from "drizzle-orm";
 
 import type { Actor } from "./auth/context";
 
+/** Scheduled jobs act as the system, not as a person. */
+export type AuditActor = Actor | { readonly type: "system" };
+
 export type AuditAction =
   | "workspace.sample_data_loaded"
   | "question.asked"
@@ -20,11 +23,13 @@ export type AuditAction =
   | "dashboard.deleted"
   | "dashboard.chart_pinned"
   | "share_link.created"
-  | "share_link.revoked";
+  | "share_link.revoked"
+  | "alerts.settings_changed"
+  | "alerts.digest_sent";
 
 export interface AuditEvent {
   readonly workspaceId: string;
-  readonly actor: Actor;
+  readonly actor: AuditActor;
   readonly action: AuditAction;
   readonly target?: string;
   readonly metadata?: Record<string, unknown>;
@@ -76,7 +81,7 @@ export async function listAudit(limit = DEFAULT_AUDIT_LIMIT): Promise<AuditEntry
     limit ${limit}`);
   return rows.map((r) => ({
     id: r.id,
-    actor: r.actor_type === "api-key" ? "API key" : (r.actor_name ?? "Deleted user"),
+    actor: r.actor_type === "api-key" ? "API key" : r.actor_type === "system" ? "Scheduled job" : (r.actor_name ?? "Deleted user"),
     action: r.action,
     target: r.target,
     metadata: r.metadata,

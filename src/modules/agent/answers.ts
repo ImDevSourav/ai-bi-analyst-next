@@ -11,6 +11,7 @@ import type {
   CustomerValue,
   InactiveCustomers,
   QueryResult,
+  RecentAnomalies,
   RevenueForecast,
   MonthlyRevenue,
   ProductPerformance,
@@ -123,6 +124,15 @@ function forecast(d: RevenueForecast): string {
   return `Projected revenue:\n${lines.join("\n")}\n\nBased on ${d.historyMonths} months of history. ${accuracy} ${d.note}`;
 }
 
+function anomalies(d: RecentAnomalies): string {
+  const span = `${d.window.start} to ${d.window.end}`;
+  if (d.anomalies.length === 0) return `No unusual days between ${span}. ${d.method}`;
+  const lines = d.anomalies.map(
+    (a) => `- ${a.date}: revenue ${money(a.value)} against about ${money(a.expected)} for that weekday (${a.direction})`,
+  );
+  return `Unusual days between ${span}:\n${lines.join("\n")}\n\n${d.method}`;
+}
+
 const PREVIEW_ROWS = 10;
 
 function queryResult(d: QueryResult): string {
@@ -166,6 +176,8 @@ export function render(result: ToolResult): string {
       return revenueChange(d as RevenueChangeExplanation);
     case "forecast_revenue":
       return forecast(d as RevenueForecast);
+    case "find_anomalies":
+      return anomalies(d as RecentAnomalies);
     case "run_sql_query":
       return queryResult(d as QueryResult);
     case "generate_chart":

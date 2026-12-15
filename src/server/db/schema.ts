@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   customType,
   date,
@@ -260,3 +261,18 @@ export const shareLinks = pgTable(
     index("idx_share_links_dashboard").on(t.workspaceId, t.dashboardId),
   ],
 );
+
+/**
+ * Weekly digest and anomaly alert settings, one row per workspace. The cron job reads every
+ * workspace's row without a workspace context, so like api_keys this table is not behind row-level
+ * security and every query filters by workspace. The Slack webhook is a credential: it is stored
+ * encrypted (AES-256-GCM) and never sent back to the browser.
+ */
+export const alertSettings = pgTable("alert_settings", {
+  workspaceId: workspaceId().primaryKey(),
+  enabled: boolean("enabled").notNull().default(false),
+  recipients: text("recipients").array().notNull().default(sql`'{}'::text[]`),
+  slackWebhookEncrypted: text("slack_webhook_encrypted"),
+  lastDigestAt: timestamp("last_digest_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

@@ -14,6 +14,8 @@ import {
   buildChart,
   customerSummary,
   explainRevenueChange,
+  findRecentAnomalies,
+  MAX_WINDOW_DAYS,
   forecastRevenue,
   MAX_HORIZON_MONTHS,
   MAX_SQL_LENGTH,
@@ -174,6 +176,12 @@ export const TOOLS: readonly RegisteredTool[] = [
     "Project revenue for the next 1 to 6 months with a 95% range and a measured accuracy note. Use for questions about the future, forecasts, outlook or projections.",
     z.object({ months: z.number().int().min(1).max(MAX_HORIZON_MONTHS).default(3) }),
     (a) => forecastRevenue(a.months),
+  ),
+  defineTool(
+    "find_anomalies",
+    "Days in the recent past whose revenue was unusually high or low for that weekday. Use for questions about unusual days, spikes, drops or outliers.",
+    z.object({ days: z.number().int().min(MIN_DAYS).max(MAX_WINDOW_DAYS).default(14).describe("how many of the latest days to check") }),
+    (a) => findRecentAnomalies(a.days),
   ),
   defineTool(
     "run_sql_query",

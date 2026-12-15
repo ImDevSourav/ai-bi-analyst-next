@@ -8,6 +8,7 @@ export * from "./charts";
 export * from "./dashboard";
 export * from "./insights";
 export * from "./range";
+export * from "./anomalies";
 export * from "./forecast";
 export * from "./waterfall";
 export * from "./sql/run";

@@ -68,3 +68,18 @@ describe("route (forecasts)", () => {
     expect(route(question)).toEqual([{ name: "forecast_revenue", args }]);
   });
 });
+
+describe("route (anomalies)", () => {
+  test.each([
+    ["Were there any unusual days recently?", {}],
+    ["show me anomalies in the last 30 days", { days: 30 }],
+    ["any revenue spikes in the past 3 days", { days: 7 }],
+    ["any outliers in the last 500 days", { days: 90 }],
+  ])("%s", (question, args) => {
+    expect(route(question)).toEqual([{ name: "find_anomalies", args }]);
+  });
+
+  test("a plain revenue-drop question still goes to the explainer", () => {
+    expect(route("why did revenue drop last month")[0].name).toBe("explain_revenue_change");
+  });
+});

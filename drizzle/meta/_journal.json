@@ -50,6 +50,13 @@
       "when": 1797340016992,
       "tag": "0006_dashboards_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797340378397,
+      "tag": "0007_alert_settings",
+      "breakpoints": true
     }
   ]
 }
