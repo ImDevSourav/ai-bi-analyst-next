@@ -1,0 +1,1000 @@
+{
+ "quality_report": {
+  "rows_in": {
+   "customers": 505,
+   "products": 60,
+   "orders": 6126,
+   "order_items": 12292
+  },
+  "rows_out": {
+   "customers": 500,
+   "products": 59,
+   "orders": 6087,
+   "order_items": 12243
+  },
+  "fixes": {
+   "customers_duplicate_rows": 5,
+   "customers_missing_city": 15,
+   "products_duplicate_rows": 1,
+   "products_missing_price": 2,
+   "orders_duplicate_rows": 30,
+   "orders_bad_date": 5,
+   "orders_unknown_customer": 4,
+   "items_duplicate_rows": 15,
+   "items_bad_quantity": 10,
+   "items_unknown_product": 6,
+   "items_unknown_order": 18,
+   "items_missing_unit_price": 20
+  }
+ },
+ "sales_summary": {
+  "revenue": 1635798.51,
+  "orders": 5497,
+  "average_order_value": 297.58,
+  "units_sold": 18406,
+  "purchasing_customers": 403,
+  "orders_by_status": {
+   "cancelled": 363,
+   "completed": 5497,
+   "returned": 227
+  },
+  "period": {
+   "start": null,
+   "end": null
+  }
+ },
+ "sales_summary_q1_2026": {
+  "revenue": 249177.77,
+  "orders": 838,
+  "average_order_value": 297.35,
+  "units_sold": 2852,
+  "purchasing_customers": 245,
+  "orders_by_status": {
+   "cancelled": 39,
+   "completed": 838,
+   "returned": 26
+  },
+  "period": {
+   "start": "2026-01-01",
+   "end": "2026-03-31"
+  }
+ },
+ "monthly_revenue": [
+  {
+   "month": "2025-05",
+   "revenue": 81453.67,
+   "orders": 259,
+   "active_customers": 102,
+   "average_order_value": 314.49
+  },
+  {
+   "month": "2025-06",
+   "revenue": 79773.26,
+   "orders": 247,
+   "active_customers": 105,
+   "average_order_value": 322.97
+  },
+  {
+   "month": "2025-07",
+   "revenue": 80234.75,
+   "orders": 268,
+   "active_customers": 107,
+   "average_order_value": 299.38
+  },
+  {
+   "month": "2025-08",
+   "revenue": 90323.91,
+   "orders": 308,
+   "active_customers": 130,
+   "average_order_value": 293.26
+  },
+  {
+   "month": "2025-09",
+   "revenue": 86192.84,
+   "orders": 294,
+   "active_customers": 133,
+   "average_order_value": 293.17
+  },
+  {
+   "month": "2025-10",
+   "revenue": 94943.22,
+   "orders": 298,
+   "active_customers": 140,
+   "average_order_value": 318.6
+  },
+  {
+   "month": "2025-11",
+   "revenue": 112464.73,
+   "orders": 378,
+   "active_customers": 156,
+   "average_order_value": 297.53
+  },
+  {
+   "month": "2025-12",
+   "revenue": 102077.84,
+   "orders": 345,
+   "active_customers": 157,
+   "average_order_value": 295.88
+  },
+  {
+   "month": "2026-01",
+   "revenue": 86403.33,
+   "orders": 267,
+   "active_customers": 141,
+   "average_order_value": 323.61
+  },
+  {
+   "month": "2026-02",
+   "revenue": 82148.61,
+   "orders": 282,
+   "active_customers": 146,
+   "average_order_value": 291.31
+  },
+  {
+   "month": "2026-03",
+   "revenue": 80625.83,
+   "orders": 289,
+   "active_customers": 160,
+   "average_order_value": 278.98
+  },
+  {
+   "month": "2026-04",
+   "revenue": 99148.68,
+   "orders": 314,
+   "active_customers": 157,
+   "average_order_value": 315.76
+  },
+  {
+   "month": "2026-05",
+   "revenue": 92244.47,
+   "orders": 301,
+   "active_customers": 166,
+   "average_order_value": 306.46
+  },
+  {
+   "month": "2026-06",
+   "revenue": 90394.74,
+   "orders": 283,
+   "active_customers": 158,
+   "average_order_value": 319.42
+  },
+  {
+   "month": "2026-07",
+   "revenue": 97470.75,
+   "orders": 338,
+   "active_customers": 168,
+   "average_order_value": 288.38
+  },
+  {
+   "month": "2026-08",
+   "revenue": 102131.46,
+   "orders": 358,
+   "active_customers": 176,
+   "average_order_value": 285.28
+  },
+  {
+   "month": "2026-09",
+   "revenue": 101181.05,
+   "orders": 360,
+   "active_customers": 184,
+   "average_order_value": 281.06
+  },
+  {
+   "month": "2026-10",
+   "revenue": 76585.37,
+   "orders": 308,
+   "active_customers": 164,
+   "average_order_value": 248.65
+  }
+ ],
+ "monthly_revenue_q1_2026": [
+  {
+   "month": "2026-01",
+   "revenue": 86403.33,
+   "orders": 267,
+   "active_customers": 141,
+   "average_order_value": 323.61
+  },
+  {
+   "month": "2026-02",
+   "revenue": 82148.61,
+   "orders": 282,
+   "active_customers": 146,
+   "average_order_value": 291.31
+  },
+  {
+   "month": "2026-03",
+   "revenue": 80625.83,
+   "orders": 289,
+   "active_customers": 160,
+   "average_order_value": 278.98
+  }
+ ],
+ "revenue_by_category": [
+  {
+   "category": "Electronics",
+   "revenue": 743019.09,
+   "orders": 1656,
+   "units_sold": 3054,
+   "share_pct": 45.4
+  },
+  {
+   "category": "Fashion",
+   "revenue": 250450.12,
+   "orders": 1344,
+   "units_sold": 2420,
+   "share_pct": 15.3
+  },
+  {
+   "category": "Home & Kitchen",
+   "revenue": 246853.48,
+   "orders": 1607,
+   "units_sold": 2872,
+   "share_pct": 15.1
+  },
+  {
+   "category": "Sports",
+   "revenue": 167693.58,
+   "orders": 995,
+   "units_sold": 1753,
+   "share_pct": 10.3
+  },
+  {
+   "category": "Beauty",
+   "revenue": 114334.1,
+   "orders": 1867,
+   "units_sold": 3446,
+   "share_pct": 7.0
+  },
+  {
+   "category": "Toys",
+   "revenue": 41419.32,
+   "orders": 623,
+   "units_sold": 1073,
+   "share_pct": 2.5
+  },
+  {
+   "category": "Books",
+   "revenue": 39799.47,
+   "orders": 918,
+   "units_sold": 1583,
+   "share_pct": 2.4
+  },
+  {
+   "category": "Grocery",
+   "revenue": 32229.35,
+   "orders": 1229,
+   "units_sold": 2205,
+   "share_pct": 2.0
+  }
+ ],
+ "top_products_revenue": [
+  {
+   "product_id": 6,
+   "name": "Noise Cancelling Headphones",
+   "category": "Electronics",
+   "revenue": 261753.15,
+   "units_sold": 949
+  },
+  {
+   "product_id": 3,
+   "name": "Bluetooth Speaker",
+   "category": "Electronics",
+   "revenue": 157449.28,
+   "units_sold": 610
+  },
+  {
+   "product_id": 2,
+   "name": "Smartwatch",
+   "category": "Electronics",
+   "revenue": 132680.26,
+   "units_sold": 434
+  },
+  {
+   "product_id": 1,
+   "name": "Wireless Earbuds",
+   "category": "Electronics",
+   "revenue": 98073.08,
+   "units_sold": 531
+  },
+  {
+   "product_id": 21,
+   "name": "Casual Sneakers",
+   "category": "Fashion",
+   "revenue": 87392.29,
+   "units_sold": 607
+  },
+  {
+   "product_id": 17,
+   "name": "Running Shoes",
+   "category": "Fashion",
+   "revenue": 79845.72,
+   "units_sold": 636
+  },
+  {
+   "product_id": 5,
+   "name": "Mechanical Keyboard",
+   "category": "Electronics",
+   "revenue": 63613.62,
+   "units_sold": 189
+  },
+  {
+   "product_id": 15,
+   "name": "Coffee Maker",
+   "category": "Home & Kitchen",
+   "revenue": 59518.25,
+   "units_sold": 1150
+  },
+  {
+   "product_id": 19,
+   "name": "Leather Wallet",
+   "category": "Fashion",
+   "revenue": 53015.9,
+   "units_sold": 454
+  },
+  {
+   "product_id": 30,
+   "name": "Yoga Mat",
+   "category": "Sports",
+   "revenue": 52340.33,
+   "units_sold": 541
+  }
+ ],
+ "top_products_units": [
+  {
+   "product_id": 15,
+   "name": "Coffee Maker",
+   "category": "Home & Kitchen",
+   "revenue": 59518.25,
+   "units_sold": 1150
+  },
+  {
+   "product_id": 29,
+   "name": "Shampoo",
+   "category": "Beauty",
+   "revenue": 49412.8,
+   "units_sold": 1074
+  },
+  {
+   "product_id": 6,
+   "name": "Noise Cancelling Headphones",
+   "category": "Electronics",
+   "revenue": 261753.15,
+   "units_sold": 949
+  },
+  {
+   "product_id": 58,
+   "name": "Dark Chocolate",
+   "category": "Grocery",
+   "revenue": 11137.85,
+   "units_sold": 720
+  },
+  {
+   "product_id": 27,
+   "name": "Body Lotion",
+   "category": "Beauty",
+   "revenue": 10325.04,
+   "units_sold": 652
+  },
+  {
+   "product_id": 17,
+   "name": "Running Shoes",
+   "category": "Fashion",
+   "revenue": 79845.72,
+   "units_sold": 636
+  },
+  {
+   "product_id": 3,
+   "name": "Bluetooth Speaker",
+   "category": "Electronics",
+   "revenue": 157449.28,
+   "units_sold": 610
+  },
+  {
+   "product_id": 21,
+   "name": "Casual Sneakers",
+   "category": "Fashion",
+   "revenue": 87392.29,
+   "units_sold": 607
+  },
+  {
+   "product_id": 26,
+   "name": "Face Wash",
+   "category": "Beauty",
+   "revenue": 5728.87,
+   "units_sold": 566
+  },
+  {
+   "product_id": 30,
+   "name": "Yoga Mat",
+   "category": "Sports",
+   "revenue": 52340.33,
+   "units_sold": 541
+  }
+ ],
+ "low_performing_products": [
+  {
+   "product_id": 51,
+   "name": "Art & Craft Kit",
+   "category": "Toys",
+   "revenue": 318.77,
+   "units_sold": 5
+  },
+  {
+   "product_id": 53,
+   "name": "Green Tea",
+   "category": "Grocery",
+   "revenue": 686.39,
+   "units_sold": 45
+  },
+  {
+   "product_id": 57,
+   "name": "Honey 500g",
+   "category": "Grocery",
+   "revenue": 694.6,
+   "units_sold": 34
+  },
+  {
+   "product_id": 55,
+   "name": "Olive Oil 1L",
+   "category": "Grocery",
+   "revenue": 801.52,
+   "units_sold": 120
+  },
+  {
+   "product_id": 9,
+   "name": "Non-stick Pan Set",
+   "category": "Home & Kitchen",
+   "revenue": 857.38,
+   "units_sold": 10
+  },
+  {
+   "product_id": 38,
+   "name": "Python Crash Course",
+   "category": "Books",
+   "revenue": 1372.16,
+   "units_sold": 64
+  },
+  {
+   "product_id": 42,
+   "name": "Clean Code",
+   "category": "Books",
+   "revenue": 1412.91,
+   "units_sold": 41
+  },
+  {
+   "product_id": 43,
+   "name": "Rich Dad Poor Dad",
+   "category": "Books",
+   "revenue": 1427.66,
+   "units_sold": 43
+  },
+  {
+   "product_id": 24,
+   "name": "Hair Oil",
+   "category": "Beauty",
+   "revenue": 1482.24,
+   "units_sold": 83
+  },
+  {
+   "product_id": 10,
+   "name": "Electric Kettle",
+   "category": "Home & Kitchen",
+   "revenue": 1500.74,
+   "units_sold": 20
+  }
+ ],
+ "customer_summary": {
+  "total_customers": 500,
+  "customers_with_purchases": 403,
+  "repeat_customers": 367,
+  "one_time_customers": 36,
+  "never_purchased": 97,
+  "repeat_rate_pct": 91.1,
+  "inactive_customers": 219,
+  "inactive_days_threshold": 90,
+  "new_customers_latest_month": 7,
+  "latest_month": "2026-10",
+  "reference_date": "2026-10-31"
+ },
+ "inactive_customers": {
+  "inactive_count": 219,
+  "days_threshold": 90,
+  "reference_date": "2026-10-31",
+  "customers": [
+   {
+    "customer_id": 113,
+    "name": "Pooja Singh",
+    "city": "Mumbai",
+    "orders": 38,
+    "lifetime_revenue": 12964.29,
+    "last_order_date": "2026-03-16",
+    "days_since_last_order": 229
+   },
+   {
+    "customer_id": 124,
+    "name": "Aditya Verma",
+    "city": "Ahmedabad",
+    "orders": 26,
+    "lifetime_revenue": 10859.85,
+    "last_order_date": "2025-12-03",
+    "days_since_last_order": 332
+   },
+   {
+    "customer_id": 292,
+    "name": "Ishaan Bose",
+    "city": "Chennai",
+    "orders": 34,
+    "lifetime_revenue": 10158.24,
+    "last_order_date": "2026-04-18",
+    "days_since_last_order": 196
+   },
+   {
+    "customer_id": 318,
+    "name": "Ishaan Bose",
+    "city": "Mumbai",
+    "orders": 26,
+    "lifetime_revenue": 8085.66,
+    "last_order_date": "2025-12-18",
+    "days_since_last_order": 317
+   },
+   {
+    "customer_id": 341,
+    "name": "Ishaan Gupta",
+    "city": "Kolkata",
+    "orders": 24,
+    "lifetime_revenue": 8052.73,
+    "last_order_date": "2026-05-05",
+    "days_since_last_order": 179
+   },
+   {
+    "customer_id": 336,
+    "name": "Ishaan Patel",
+    "city": "Lucknow",
+    "orders": 28,
+    "lifetime_revenue": 7470.05,
+    "last_order_date": "2026-07-15",
+    "days_since_last_order": 108
+   },
+   {
+    "customer_id": 324,
+    "name": "Vikram Patel",
+    "city": "Kolkata",
+    "orders": 22,
+    "lifetime_revenue": 7014.46,
+    "last_order_date": "2026-04-11",
+    "days_since_last_order": 203
+   },
+   {
+    "customer_id": 288,
+    "name": "Sneha Reddy",
+    "city": "Ahmedabad",
+    "orders": 30,
+    "lifetime_revenue": 6845.62,
+    "last_order_date": "2025-09-27",
+    "days_since_last_order": 399
+   },
+   {
+    "customer_id": 75,
+    "name": "Amit Bose",
+    "city": "Bengaluru",
+    "orders": 21,
+    "lifetime_revenue": 6617.86,
+    "last_order_date": "2026-07-30",
+    "days_since_last_order": 93
+   },
+   {
+    "customer_id": 280,
+    "name": "Saanvi Nag",
+    "city": "Bengaluru",
+    "orders": 16,
+    "lifetime_revenue": 6359.08,
+    "last_order_date": "2026-04-16",
+    "days_since_last_order": 198
+   }
+  ]
+ },
+ "top_customers": [
+  {
+   "customer_id": 311,
+   "name": "Sneha Reddy",
+   "city": "Kolkata",
+   "orders": 94,
+   "lifetime_revenue": 34109.38,
+   "last_order_date": "2026-10-31"
+  },
+  {
+   "customer_id": 26,
+   "name": "Kabir Verma",
+   "city": "Mumbai",
+   "orders": 101,
+   "lifetime_revenue": 32960.69,
+   "last_order_date": "2026-10-17"
+  },
+  {
+   "customer_id": 449,
+   "name": "Ananya Verma",
+   "city": "Pune",
+   "orders": 100,
+   "lifetime_revenue": 32352.24,
+   "last_order_date": "2026-10-20"
+  },
+  {
+   "customer_id": 50,
+   "name": "Priya Verma",
+   "city": "Lucknow",
+   "orders": 124,
+   "lifetime_revenue": 28172.76,
+   "last_order_date": "2026-10-26"
+  },
+  {
+   "customer_id": 261,
+   "name": "Meera Singh",
+   "city": "Pune",
+   "orders": 79,
+   "lifetime_revenue": 26796.75,
+   "last_order_date": "2026-10-26"
+  },
+  {
+   "customer_id": 308,
+   "name": "Meera Singh",
+   "city": "Lucknow",
+   "orders": 92,
+   "lifetime_revenue": 26408.23,
+   "last_order_date": "2026-10-25"
+  },
+  {
+   "customer_id": 168,
+   "name": "Ananya Iyer",
+   "city": "Bengaluru",
+   "orders": 74,
+   "lifetime_revenue": 25008.76,
+   "last_order_date": "2026-10-24"
+  },
+  {
+   "customer_id": 181,
+   "name": "Riya Nag",
+   "city": "Mumbai",
+   "orders": 88,
+   "lifetime_revenue": 24639.11,
+   "last_order_date": "2026-10-21"
+  },
+  {
+   "customer_id": 481,
+   "name": "Amit Sharma",
+   "city": "Ahmedabad",
+   "orders": 78,
+   "lifetime_revenue": 22840.15,
+   "last_order_date": "2026-10-09"
+  },
+  {
+   "customer_id": 83,
+   "name": "Vivaan Reddy",
+   "city": "Bengaluru",
+   "orders": 69,
+   "lifetime_revenue": 21155.07,
+   "last_order_date": "2026-10-19"
+  }
+ ],
+ "revenue_change_latest": {
+  "month": "2026-10",
+  "previous_month": "2026-09",
+  "direction": "declined",
+  "revenue": 76585.37,
+  "previous_revenue": 101181.05,
+  "revenue_change": -24595.68,
+  "revenue_change_pct": -24.3,
+  "orders": 308,
+  "previous_orders": 360,
+  "orders_change_pct": -14.4,
+  "average_order_value": 248.65,
+  "previous_average_order_value": 281.06,
+  "aov_change_pct": -11.5,
+  "volume_effect": -14615.04,
+  "aov_effect": -9980.64,
+  "category_changes": [
+   {
+    "category": "Electronics",
+    "revenue": 24255.57,
+    "previous_revenue": 45705.23,
+    "change": -21449.66,
+    "change_pct": -46.9
+   },
+   {
+    "category": "Sports",
+    "revenue": 9565.08,
+    "previous_revenue": 11148.75,
+    "change": -1583.67,
+    "change_pct": -14.2
+   },
+   {
+    "category": "Home & Kitchen",
+    "revenue": 15207.77,
+    "previous_revenue": 16104.11,
+    "change": -896.34,
+    "change_pct": -5.6
+   },
+   {
+    "category": "Toys",
+    "revenue": 2188.91,
+    "previous_revenue": 2798.85,
+    "change": -609.94,
+    "change_pct": -21.8
+   },
+   {
+    "category": "Fashion",
+    "revenue": 13344.99,
+    "previous_revenue": 13725.13,
+    "change": -380.14,
+    "change_pct": -2.8
+   },
+   {
+    "category": "Beauty",
+    "revenue": 7013.73,
+    "previous_revenue": 7253.18,
+    "change": -239.45,
+    "change_pct": -3.3
+   },
+   {
+    "category": "Books",
+    "revenue": 2804.29,
+    "previous_revenue": 2719.51,
+    "change": 84.78,
+    "change_pct": 3.1
+   },
+   {
+    "category": "Grocery",
+    "revenue": 2205.03,
+    "previous_revenue": 1726.29,
+    "change": 478.74,
+    "change_pct": 27.7
+   }
+  ],
+  "biggest_product_declines": [
+   {
+    "product": "Bluetooth Speaker",
+    "revenue": 2569.96,
+    "previous_revenue": 9624.22,
+    "change": -7054.26,
+    "change_pct": -73.3
+   },
+   {
+    "product": "Smartwatch",
+    "revenue": 4820.24,
+    "previous_revenue": 9485.99,
+    "change": -4665.75,
+    "change_pct": -49.2
+   },
+   {
+    "product": "Mechanical Keyboard",
+    "revenue": 0.0,
+    "previous_revenue": 3772.23,
+    "change": -3772.23,
+    "change_pct": -100.0
+   },
+   {
+    "product": "Wireless Earbuds",
+    "revenue": 2191.05,
+    "previous_revenue": 5187.37,
+    "change": -2996.32,
+    "change_pct": -57.8
+   },
+   {
+    "product": "Noise Cancelling Headphones",
+    "revenue": 13390.86,
+    "previous_revenue": 15496.32,
+    "change": -2105.46,
+    "change_pct": -13.6
+   }
+  ],
+  "customers": {
+   "current": {
+    "active_customers": 164,
+    "new_customers": 7,
+    "returning_customers": 157,
+    "cancel_return_rate_pct": 7.2
+   },
+   "previous": {
+    "active_customers": 184,
+    "new_customers": 15,
+    "returning_customers": 169,
+    "cancel_return_rate_pct": 10.9
+   }
+  },
+  "drivers": [
+   {
+    "factor": "category: Electronics",
+    "impact": -21449.66,
+    "detail": "Electronics revenue went from 45705.23 to 24255.57 (-46.9%)"
+   },
+   {
+    "factor": "order volume",
+    "impact": -14615.04,
+    "detail": "orders went from 360 to 308 (-14.4%)"
+   },
+   {
+    "factor": "average order value",
+    "impact": -9980.64,
+    "detail": "AOV went from 281.06 to 248.65 (-11.5%)"
+   },
+   {
+    "factor": "category: Sports",
+    "impact": -1583.67,
+    "detail": "Sports revenue went from 11148.75 to 9565.08 (-14.2%)"
+   },
+   {
+    "factor": "category: Home & Kitchen",
+    "impact": -896.34,
+    "detail": "Home & Kitchen revenue went from 16104.11 to 15207.77 (-5.6%)"
+   }
+  ],
+  "steps": [
+   "compared revenue, orders and AOV month over month",
+   "decomposed revenue change into volume and AOV effects",
+   "compared revenue by category and product",
+   "compared active, new and returning customers and cancellation/return rate",
+   "ranked drivers by revenue impact"
+  ]
+ },
+ "revenue_change_2026_03": {
+  "month": "2026-03",
+  "previous_month": "2026-02",
+  "direction": "declined",
+  "revenue": 80625.83,
+  "previous_revenue": 82148.61,
+  "revenue_change": -1522.78,
+  "revenue_change_pct": -1.9,
+  "orders": 289,
+  "previous_orders": 282,
+  "orders_change_pct": 2.5,
+  "average_order_value": 278.98,
+  "previous_average_order_value": 291.31,
+  "aov_change_pct": -4.2,
+  "volume_effect": 2039.15,
+  "aov_effect": -3561.93,
+  "category_changes": [
+   {
+    "category": "Electronics",
+    "revenue": 29846.98,
+    "previous_revenue": 33954.53,
+    "change": -4107.55,
+    "change_pct": -12.1
+   },
+   {
+    "category": "Fashion",
+    "revenue": 12346.93,
+    "previous_revenue": 13669.2,
+    "change": -1322.27,
+    "change_pct": -9.7
+   },
+   {
+    "category": "Sports",
+    "revenue": 8993.91,
+    "previous_revenue": 10080.34,
+    "change": -1086.43,
+    "change_pct": -10.8
+   },
+   {
+    "category": "Books",
+    "revenue": 2139.11,
+    "previous_revenue": 2009.26,
+    "change": 129.85,
+    "change_pct": 6.5
+   },
+   {
+    "category": "Grocery",
+    "revenue": 2019.17,
+    "previous_revenue": 1852.39,
+    "change": 166.78,
+    "change_pct": 9.0
+   },
+   {
+    "category": "Toys",
+    "revenue": 2345.09,
+    "previous_revenue": 1778.53,
+    "change": 566.56,
+    "change_pct": 31.9
+   },
+   {
+    "category": "Beauty",
+    "revenue": 7003.01,
+    "previous_revenue": 5832.84,
+    "change": 1170.17,
+    "change_pct": 20.1
+   },
+   {
+    "category": "Home & Kitchen",
+    "revenue": 15931.63,
+    "previous_revenue": 12971.52,
+    "change": 2960.11,
+    "change_pct": 22.8
+   }
+  ],
+  "biggest_product_declines": [
+   {
+    "product": "Bluetooth Speaker",
+    "revenue": 4589.22,
+    "previous_revenue": 12220.4,
+    "change": -7631.18,
+    "change_pct": -62.4
+   },
+   {
+    "product": "Smartwatch",
+    "revenue": 1853.94,
+    "previous_revenue": 5221.93,
+    "change": -3367.99,
+    "change_pct": -64.5
+   },
+   {
+    "product": "Leather Wallet",
+    "revenue": 2430.3,
+    "previous_revenue": 3971.45,
+    "change": -1541.15,
+    "change_pct": -38.8
+   },
+   {
+    "product": "Cricket Bat",
+    "revenue": 261.3,
+    "previous_revenue": 1175.85,
+    "change": -914.55,
+    "change_pct": -77.8
+   },
+   {
+    "product": "Dumbbell Set",
+    "revenue": 108.35,
+    "previous_revenue": 650.1,
+    "change": -541.75,
+    "change_pct": -83.3
+   }
+  ],
+  "customers": {
+   "current": {
+    "active_customers": 160,
+    "new_customers": 17,
+    "returning_customers": 143,
+    "cancel_return_rate_pct": 8.0
+   },
+   "previous": {
+    "active_customers": 146,
+    "new_customers": 15,
+    "returning_customers": 131,
+    "cancel_return_rate_pct": 5.4
+   }
+  },
+  "drivers": [
+   {
+    "factor": "category: Electronics",
+    "impact": -4107.55,
+    "detail": "Electronics revenue went from 33954.53 to 29846.98 (-12.1%)"
+   },
+   {
+    "factor": "average order value",
+    "impact": -3561.93,
+    "detail": "AOV went from 291.31 to 278.98 (-4.2%)"
+   },
+   {
+    "factor": "order volume",
+    "impact": 2039.15,
+    "detail": "orders went from 282 to 289 (2.5%)"
+   },
+   {
+    "factor": "category: Fashion",
+    "impact": -1322.27,
+    "detail": "Fashion revenue went from 13669.2 to 12346.93 (-9.7%)"
+   },
+   {
+    "factor": "category: Sports",
+    "impact": -1086.43,
+    "detail": "Sports revenue went from 10080.34 to 8993.91 (-10.8%)"
+   }
+  ],
+  "steps": [
+   "compared revenue, orders and AOV month over month",
+   "decomposed revenue change into volume and AOV effects",
+   "compared revenue by category and product",
+   "compared active, new and returning customers and cancellation/return rate",
+   "ranked drivers by revenue impact"
+  ]
+ },
+ "latest_complete_month": "2026-10"
+}

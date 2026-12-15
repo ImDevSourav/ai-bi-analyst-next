@@ -16,20 +16,31 @@ function createDb() {
   return { client, db: drizzle(client, { schema }) };
 }
 
+export type Database = ReturnType<typeof createDb>["db"];
+
 // Reuse one pool across hot reloads in dev instead of leaking connections.
 const globalForDb = globalThis as unknown as {
   __biDb?: ReturnType<typeof createDb>;
 };
 
-export function getDb() {
+function connection() {
   globalForDb.__biDb ??= createDb();
-  return globalForDb.__biDb.db;
+  return globalForDb.__biDb;
+}
+
+export function getDb(): Database {
+  return connection().db;
+}
+
+export async function closeDb(): Promise<void> {
+  const current = globalForDb.__biDb;
+  globalForDb.__biDb = undefined;
+  await current?.client.end();
 }
 
 export async function isDatabaseReachable(): Promise<boolean> {
   try {
-    globalForDb.__biDb ??= createDb();
-    await globalForDb.__biDb.client`select 1`;
+    await connection().client`select 1`;
     return true;
   } catch (error) {
     console.error("database health check failed", error);

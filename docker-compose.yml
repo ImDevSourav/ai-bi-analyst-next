@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: bi_analyst
     ports:
-      - "5433:5432" # 5433 on the host avoids clashing with a local Postgres on 5432
+      - "5434:5432" # 5434 avoids clashing with local Postgres on 5432 and 5433
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

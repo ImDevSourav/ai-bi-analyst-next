@@ -4,6 +4,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     environment: "node",
+    globalSetup: ["./src/test/global-setup.ts"],
     include: ["src/**/*.test.ts", "evals/**/*.test.ts"],
     coverage: {
       provider: "v8",

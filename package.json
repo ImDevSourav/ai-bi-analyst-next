@@ -13,9 +13,11 @@
     "test:coverage": "vitest run --coverage",
     "db:up": "docker compose up -d db",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "node --import tsx --env-file-if-exists=.env.local scripts/seed.ts"
   },
   "dependencies": {
+    "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
     "postgres": "^4.3.0",
