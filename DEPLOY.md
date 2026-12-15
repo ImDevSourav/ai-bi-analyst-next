@@ -4,31 +4,24 @@ About 20 minutes. You need a GitHub account (the repo is already there), and fre
 
 ## 1. Create the database (Neon)
 
-1. Go to https://neon.tech, sign in, **Create project** (any name, Postgres 17, nearest region).
-2. On the project dashboard open **Connect**. Turn **Connection pooling OFF** and copy the connection string. It looks like
+1. Go to https://neon.tech, sign in, click **Create project** (any name, Postgres 17, nearest region).
+2. On the project page click **Connect**. Switch **Connection pooling** OFF, then copy the connection string. It looks like
    `postgresql://neondb_owner:PASSWORD@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require`
-   This is your **admin URL**. (Use the direct host, without `-pooler`.)
-3. Open the **SQL Editor** and run this once (pick your own password, 20+ characters):
+   Keep it: this is your **admin URL**.
 
-```sql
-CREATE ROLE bi_app LOGIN PASSWORD 'CHOOSE-A-LONG-PASSWORD' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
-GRANT CONNECT ON DATABASE neondb TO bi_app;
-GRANT USAGE ON SCHEMA public TO bi_app;
-```
-
-4. Your **app URL** is the admin URL with the user and password swapped:
-   `postgresql://bi_app:CHOOSE-A-LONG-PASSWORD@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require`
-
-Why two users: the app connects as `bi_app`, which cannot bypass row-level security, so one workspace can never read another's data. Migrations run as the owner.
-
-## 2. Create the tables (from your laptop, once)
+## 2. Create the app login and the tables (one command, from your laptop)
 
 ```bash
 cd "/Users/souravnag/Documents/My Target/ai-bi-analyst-next"
-DATABASE_ADMIN_URL='<admin URL from step 1.2>' pnpm db:migrate
+pnpm install
+pnpm setup:db 'PASTE-THE-ADMIN-URL-HERE'
 ```
 
-You should see "migrations applied successfully". Run this again after any future update that adds a migration.
+It creates the restricted `bi_app` login, applies every migration, and prints a line like
+`postgresql://bi_app:LONG-PASSWORD@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require`.
+**Copy that line: it is your `DATABASE_URL` for Vercel, and it is shown only once.** (Running the command again keeps the old password; add `--reset` for a new one.)
+
+Why two logins: the app connects as `bi_app`, which cannot bypass row-level security, so one workspace can never read another's data. Migrations use the owner login.
 
 ## 3. Deploy the app (Vercel)
 
@@ -64,11 +57,11 @@ Optional:
 | Symptom | Fix |
 |---|---|
 | Sign-up or sign-in says invalid origin | `BETTER_AUTH_URL` must equal the site URL exactly (https, no trailing slash). Redeploy after changing it. |
-| `/api/health` says `database:false` | Wrong `DATABASE_URL`, or the `bi_app` role was not created (step 1.3). |
-| Migration fails on `bi_query` or `GRANT` | Run it with the owner URL as `DATABASE_ADMIN_URL`, and create `bi_app` first. |
+| `/api/health` says `database:false` | Wrong `DATABASE_URL`, or step 2 was not run. |
+| `pnpm setup:db` fails | Use the admin (owner) URL with pooling off, and check it ends with `?sslmode=require`. |
 | "prepared statement does not exist" | You used the pooled Neon URL. Use the direct one (no `-pooler`). |
 | Digest never arrives | Set `CRON_SECRET`; email also needs `RESEND_API_KEY` and `EMAIL_FROM`. The schedule is in `vercel.json` (Mondays 08:00 UTC). |
 
 ## Updating later
 
-Push to `main`; Vercel redeploys automatically. If the update includes a new file in `drizzle/`, run step 2 first.
+Push to `main`; Vercel redeploys automatically. If the update includes a new file in `drizzle/`, run `pnpm setup:db '<admin URL>'` again first.
