@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  customType,
   date,
   foreignKey,
   index,
@@ -14,6 +15,8 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+
+import type { ImportMapping } from "@/modules/ingestion/mapping";
 
 import { organization, user } from "./auth-schema";
 
@@ -150,4 +153,52 @@ export const rateLimits = pgTable(
     count: integer("count").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+export const IMPORT_STATUSES = ["uploaded", "queued", "running", "completed", "failed"] as const;
+export type ImportStatus = (typeof IMPORT_STATUSES)[number];
+
+/** One upload-map-import run. The cleaning report is kept after the files are deleted. */
+export const importJobs = pgTable(
+  "import_jobs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: workspaceId(),
+    createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("uploaded"),
+    /** reading, cleaning or loading while the job runs. */
+    stage: text("stage"),
+    mapping: jsonb("mapping").$type<ImportMapping>(),
+    report: jsonb("report").$type<Record<string, unknown>>(),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("idx_import_jobs_workspace").on(t.workspaceId, t.createdAt),
+    check("import_jobs_status_check", sql`${t.status} in ('uploaded', 'queued', 'running', 'completed', 'failed')`),
+  ],
+);
+
+/** Uploaded files wait here (as bytes) between upload and import, then are deleted. */
+export const importFiles = pgTable(
+  "import_files",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: workspaceId(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => importJobs.id, { onDelete: "cascade" }),
+    entity: text("entity").notNull(),
+    filename: text("filename").notNull(),
+    content: bytea("content").notNull(),
+    headers: jsonb("headers").$type<string[]>().notNull(),
+    rowCount: integer("row_count").notNull(),
+  },
+  (t) => [uniqueIndex("import_files_job_entity_idx").on(t.jobId, t.entity)],
 );

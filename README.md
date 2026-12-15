@@ -2,7 +2,7 @@
 
 An AI business analyst for e-commerce data. Ask questions in plain English and get answers computed from real data: the LLM only chooses which analysis to run, the numbers come from SQL, and every figure in an answer is verified against the data.
 
-> Status: Phases 0–3 done: analytics core, streaming agent and the product UI (dashboard, chat with inline charts and a provenance panel). See the roadmap below.
+> Status: Phases 0–4 done: analytics core, streaming agent, product UI, and the multi-tenant platform (accounts, workspaces, row-level security, uploads). See the roadmap below.
 
 ## Stack
 
@@ -50,6 +50,17 @@ Checks that CI runs: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. I
 
 In production create the restricted role yourself (see `docker/initdb/01-app-role.sql`), run migrations with the owner's connection string, and give the app the restricted role's.
 
+## Bringing your own data
+
+Settings, Data takes one CSV or Excel file for each of customers, products, orders and order items (10 MB each). The flow:
+
+1. **Upload and preview.** Each file is parsed, and a column mapping is suggested from its headers (exact names, then common aliases such as `Cust No` or `Qty`).
+2. **Confirm the mapping.** Required fields must point at a column; a column cannot feed two fields. Problems are reported before anything runs.
+3. **Import in the background.** The request returns at once and the job runs after the response (reading, cleaning, loading), reporting its stage to the page. One import runs per workspace at a time; a crashed job times out after 15 minutes. The new data replaces the workspace's data in a single transaction, so a failed import changes nothing.
+4. **Read the data-quality report.** Rows read and kept per file, and every fix applied: duplicates removed, bad dates and unknown IDs dropped, missing prices filled. The uploaded bytes are deleted when the job ends; only the report is kept.
+
+`runImportJob` is the boundary for moving this onto a queue worker (for example Inngest or pg-boss) when imports outgrow a single request.
+
 ## Using it
 
 - **Dashboard** (`/`): the finding first (what moved revenue last month), then KPIs, charts, top products and computed insights. The date range lives in the URL, so a filtered view can be shared.
@@ -85,7 +96,7 @@ Configure with `LLM_PROVIDER` (`gemini` | `groq` | `anthropic`), `LLM_API_KEY`, 
 | 1 ✅ | Analytics core and semantic layer (parity-tested against the original Python numbers) |
 | 2 ✅ | Streaming agent: typed tools, number guard, fallback, memory |
 | 3 ✅ | **Product v1**: dashboard, streaming chat, inline charts, provenance panel, insights, production Docker image and deploy notes |
-| 4 | **SaaS platform** (4a ✅ accounts, workspaces, roles, row-level security, audit log, API keys, rate limits; 4b upload and ingestion): auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
+| 4 ✅ | **SaaS platform** ✅ accounts, workspaces, roles, row-level security, audit log, API keys, rate limits, plus CSV/Excel upload with column mapping, background import and a data-quality report: auth, workspaces, roles, row-level security, audit log, API keys, rate limits; CSV/Excel upload with column mapping, background ingestion and a data-quality report |
 | 5 | **Advanced analytics**: governed text-to-SQL with red-team tests, saved and shareable dashboards, PDF/CSV export, anomaly alerts with email and Slack digests, forecasting, revenue waterfall |
 | 6 | **Production polish**: eval suite and Langfuse tracing, MCP server, public API docs, E2E tests, load-test benchmarks, README and demo video |
 
